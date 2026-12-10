@@ -13,5 +13,6 @@ import { aclJuego } from './acl.js';
 import { protocoloJuego, tcpJuego } from './trafico.js';
 import { triageJuego } from './triage.js';
 import { bgpJuego } from './bgp.js';
+import { lspJuego } from './lsp.js';
 
-export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego, notacionJuego, euiJuego, doraJuego, dnsJuego, aclJuego, protocoloJuego, tcpJuego, triageJuego, bgpJuego].map((j) => [j.id, j]));
+export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego, notacionJuego, euiJuego, doraJuego, dnsJuego, aclJuego, protocoloJuego, tcpJuego, triageJuego, bgpJuego, lspJuego].map((j) => [j.id, j]));

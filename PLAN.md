@@ -49,7 +49,7 @@ Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda e
 - [x] **Fase 8**: unidad 7 (5 lecciones, 2 juegos, 1 lab con namespaces, tarea de unidad; 28 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 9**: unidad 8 (5 lecciones, 1 juego, 1 lab con Zeek sin sudo, tarea de unidad; 30 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 10**: unidad 9 (6 lecciones, 1 juego, 1 lab con containerlab + FRR (sudo), tarea de unidad; 32 tests; Firefox headless en escritorio y 390 px)
-- [ ] **Fase 11**: unidad 10
+- [x] **Fase 11**: unidad 10 (6 lecciones, 1 juego, 2 labs (namespaces y netlab + FRR, los dos con sudo), tarea de unidad; 34 tests; Firefox headless en escritorio y 390 px)
 - [ ] **Fase 12**: unidad 11
 - [ ] **Fase 13**: unidad 12
 - [ ] **Fase 14**: integradores N1, N2 y N3, y desafíos de captura
@@ -170,15 +170,15 @@ Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea
 - [x] Tarea (en `flowspec`): "La política BGP de una PyME con dos proveedores": filtros, preferencias, protección de sesiones, ROA, caída del principal y plan ante DDoS con FlowSpec/RTBH
 
 ### Unidad 10: MPLS, VPN L3 y overlays (N3)
-- [ ] `mpls`: etiquetas, LSP, push, swap y pop (RFC 3031; Day One; captura mpls-basic)
-- [ ] `ldp`: LDP y el plano de control (Day One, solo resumir)
-- [ ] `vrf-lite`: VRF-lite
-- [ ] `l3vpn`: VPN de capa 3 BGP/MPLS (RFC 4364)
-- [ ] `gre`: túneles GRE
-- [ ] `vxlan-evpn`: VXLAN y EVPN (RFC 7348, 7432)
-- [ ] Juegos: **Seguí el paquete por el LSP** (pila de etiquetas salto a salto)
-- [ ] Lab: `netlab-examples/MPLS` y `VRF` (MIT; sudo). Jeremy: CCNA Day 53; Anki ENCOR 038
-- [ ] Tarea: separar dos clientes con el mismo direccionamiento sobre un mismo backbone
+- [x] `gre`: túneles y GRE (Systems Approach §3.3.9; captura: túnel GRE y keepalive de The Ultimate PCAP 20741–20752; RFC 2784 no está)
+- [x] `mpls`: etiquetas, LSP, push, swap y pop, cabecera, PHP, TTL, ruteo explícito (Systems Approach §4.4; RFC 3031; Day One; captura mpls-basic)
+- [x] `ldp`: upstream/downstream, distribución y retención, sesión LDP, LDP sigue al IGP, sincronización, RSVP-TE (RFC 3031; Day One, solo resumir; captura: sesión LDP de The Ultimate PCAP 960–986)
+- [x] `vrf-lite`: VRF por interfaz, direcciones superpuestas, VRF-lite con subinterfaces, route leaking (RFC 4364 §3.1; Day One; Systems Approach)
+- [x] `l3vpn`: CE, PE y P, RD, RT, etiqueta VPN y de transporte, seguridad del plano de datos (RFC 4364; Day One)
+- [x] `vxlan-evpn`: VXLAN (formato, VTEP, BUM, MTU, seguridad) y EVPN (MP-BGP, rutas tipo 2 y 3); comparación de las tres soluciones (RFC 7348, 7432; Systems Approach; captura VXLAN de The Ultimate PCAP 34505–34588). Cierra la unidad
+- [x] Juegos: **Seguí el paquete por el LSP** (`lsp`, en `ldp`: pila salto a salto u operación de un router; fácil sin PHP, medio con PHP, difícil con etiqueta VPN). Funciones puras `pilas` y `operacion` con tests
+- [x] Lab: túnel GRE entre dos namespaces con un "Internet" en el medio (en `gre`, sudo; Jeremy CCNA Day 53) y VPN de capa 3 con `netlab-examples/MPLS/vpn-simple` en FRR (en `l3vpn`, sudo; Jeremy: mazo Anki ENCOR 038)
+- [x] Tarea (en `vxlan-evpn`): "Dos clientes con las mismas direcciones sobre un mismo backbone": VRF, RD y RT (con servicio de respaldo compartido), qué sabe P1, pila de etiquetas, aislamiento, elección de tecnología y riesgos
 
 ### Unidad 11: Diseño: campus, WAN, QoS, Zero Trust (N3)
 - [ ] `campus`: diseño jerárquico de campus: acceso, distribución y núcleo (guía Cisco, solo resumir)
@@ -260,6 +260,8 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] Lab "Un firewall con estado en VyOS con containerlab" (`src/lecciones/firewall.js`): que `br_netfilter` haga falta; nombres de los contenedores; que la configuración tenga el conjunto `WAN-LAN` con drop por defecto y reglas 10 y 20; la sintaxis `set firewall ipv4 name ... rule 30` de la versión de VyOS de la imagen (el README usa `show firewall zone-policy`, de versiones viejas); que `nc` de busybox escuche con `-l -p 8080`; `show configuration commands | match firewall` y `show firewall`
 - [ ] Lab "Zeek sobre la traza TLS de Kurose" (`src/lecciones/zeek.js`, sin sudo pero no corrido acá: Zeek no está instalado y bajar la imagen con podman no se autorizó en la sesión): qué logs salen (¿`quic.log`, `x509.log`?), que la mayoría quede en `S1` y la de 34.226.161.166 en `OTH`, el estado de las que cierran con FIN y RST, que QUIC aparezca en `conn.log` como la de más bytes, que `ssl.log` traiga las 8 sesiones QUIC, y los comandos de `jq` del lab
 - [ ] Lab "eBGP entre cuatro routers FRR con containerlab" (`src/lecciones/sesiones-bgp.js`): imagen `frr-ssh:latest` o `frrouting/frr:latest`; nombres `clab-bgp-ebgp-basics-rN`; que `show ip bgp summary` muestre prefijos recibidos; AS_PATH `200 300` y NEXT_HOP 10.1.1.2 en r1; que r1 no tenga 192.168.4.0/24 y lo tenga después de `neighbor 10.1.1.2 allowas-in 1` + `clear ip bgp 10.1.1.2 soft in`; NOTIFICATION y retiro al hacer `neighbor 10.2.2.2 shutdown` en r2
+- [ ] Lab "Un túnel GRE entre dos sucursales con namespaces" (`src/lecciones/gre.js`): sintaxis `ip link add ... netns ... type veth peer name ... netns ...`; que `ip -n sa tunnel add` funcione; MTU 1476 de `gre1`; salida de tcpdump (`GREv0`); que 1448 pase y 1449 falle con `-M do`
+- [ ] Lab "Una VPN de capa 3 con dos clientes en FRR (netlab)" (`src/lecciones/l3vpn.js`): que `netlab up -d frr -p clab` levante vpn-simple con VRF, LDP y VPN en FRR; si hace falta `modprobe mpls_router mpls_iptunnel`; `netlab connect` a FRR (¿vtysh o shell?); `netlab config` y `netlab report`; comandos `show vrf`, `show bgp ipv4 vpn`, `show mpls ldp neighbor`, `show mpls table`; nombre del contenedor e interfaz para tcpdump; que el enlace pe1–pe2 lleve solo la etiqueta VPN
 - [ ] Lab "Una conexión TCP entre dos namespaces" (`src/lecciones/tcp.js`): `nc -l -p 8080` contra `nc -l 8080` (OpenBSD); qué segmentos muestra `tcpdump -n -S`; si el servidor cierra solo con Ctrl+D del cliente; estados en `ss -tan`; RST con seq 0 y ack = ISN + 1; que `iptables` funcione dentro del namespace (o usar `nft`) y los reintentos del SYN (1, 2, 4 s)
 
 ## A verificar en Packet Tracer
@@ -351,6 +353,12 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] politicas: sintaxis de `prefix-list`, `ttl-security`, `password`, `maximum-prefix`; incidentes conocidos de Internet
 - [ ] rpki: práctica de descartar Invalid y proporción de rutas con ROA; RFC 6480/6482/8210; BGPsec y ASPA; comandos `show rpki` de FRR, validadores; monitoreo de prefijos y portales de los RIR
 - [ ] flowspec: RFC 5575 y su reemplazo RFC 8955 (no están; la lista de componentes y acciones sale del Day One de 2015); campo de Wireshark `bgp.update.path_attribute.mp_reach_nlri.safi` sin traza; sintaxis de FlowSpec en FRR/IOS
+- [ ] gre: RFC 2784 (opciones de la cabecera); keepalive de GRE de Cisco; GRE como indicador de exfiltración y su decodificación en Zeek/Suricata
+- [ ] mpls: RFC 3032 (campos de la cabecera) y 5462 (TC); copia de precedencia IP a EXP; comandos de FRR, Linux (`ip -f mpls`) e IOS; filtro BPF `mpls`
+- [ ] ldp: RFC 5036 (puerto 646, 224.0.0.2, quién abre la sesión); comandos de FRR e IOS
+- [ ] vrf-lite: sintaxis IOS (`vrf definition`, `vrf forwarding` borra la IP) y de Linux (`ip link add ... type vrf`, `ip vrf exec`)
+- [ ] l3vpn: comandos de FRR e IOS (`rd`, `route-target both`, `show bgp vpnv4 unicast all`)
+- [ ] vxlan-evpn: RFC 8365 (EVPN sobre VXLAN) y Geneve; comandos de VXLAN en Linux y EVPN en FRR; VXLAN dentro de IPsec o MACsec; en la tarea, que las rutas importadas en una VRF no se reexporten con el RT de esa VRF
 - [ ] captura-grande: `capinfos`, `editcap -A/-B`, `mergecap`, `tshark -z io,phs` e `io,stat`; prácticas de "Mirada SOC" (hipótesis, cadena de custodia)
 
 ## Decisiones y notas
@@ -395,3 +403,6 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - U9: el lab es `bgp-ebgp-basics` (containerlab-free-labs, MIT) y no bgplab, que pide netlab; bgplab queda recomendado. La guía del lab original dice en un ejercicio que r4 ve 192.168.1.0/24 "por AS 300, AS 200, AS 100", lo que contradice la regla de lazos: la solución del lab lo aclara.
 - U9: el juego sigue solo RFC 4271 §9.1.2 (sin weight ni opciones de fabricante). Con MED de AS distintos se aplica la regla de la RFC (solo dentro del mismo AS vecino), y una ruta sin MED cuenta como 0. Números de AS 64496–64511 y prefijos de RFC 5737.
 - U9: datos de bgp.pcap con tshark: OPEN de 192.168.0.15 y .33 en el AS 65033 (iBGP), Hold Time 180, sin capacidades; paquete 16: 172.16.0.0/16 INCOMPLETE y 192.168.4.0/22 IGP con AS_PATH {500,500} 65211, NEXT_HOP .15, LOCAL_PREF 100, communities 65215:1, 790:4, 340:250; paquete 17: 10.0.0.0/8 EGP, AS_PATH vacío, MED 0. Los campos de tshark son `bgp.update.path_attribute.*`.
+- U10: el orden es gre, mpls, ldp, vrf-lite, l3vpn, vxlan-evpn (GRE primero: es el túnel más simple, como pide el índice). La tarea va en `vxlan-evpn` porque el test exige la tarea en la última lección; así puede comparar las tres formas de separar clientes. El juego va en `ldp` porque sus tablas son anuncios de LDP.
+- U10: dos labs. GRE con namespaces no necesita imágenes; la VPN usa netlab (`MPLS/vpn-simple`, MIT) con `-d frr` porque el archivo pide Arista EOS. Los hosts de vpn-simple no repiten direcciones: el mismo direccionamiento se trabaja en la tarea.
+- U10: datos con tshark. mpls-basic: etiqueta 29 de 10.1.2.1 a 10.34.0.1, EXP 0 (ping) y 6 (telnet con DSCP 48), TTL 255 copiado, respuestas sin etiqueta (PHP), RSVP PATH con TTL 254. Ultimate: GRE 20741–20752 (172.16.23.2 ↔ 192.168.47.1, ping de 172.23.11.56 a 192.168.42.11, IP exterior de 84 bytes, keepalive tipo 0x0000); LDP 5–8 (Hello UDP 646, TTL 1) y 960–986 (TCP 646 abierta por .102, Initialization con keepalive 180, Label Mapping con 3 para lo propio y 16–19 para lo demás; cada paquete aparece dos veces); VXLAN 34505–34588 (VNI 7, 148 = 98 + 50, puerto 4789 como origen en la ida). Las etiquetas MPLS de la Ultimate son L2TPv3 sobre MPLS y no se usaron.

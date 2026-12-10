@@ -409,3 +409,32 @@ test('rondas del juego de la unidad 9', () => {
     assert.ok(ronda.correcta >= 0 && ronda.correcta < ronda.opciones.length && ronda.explicacion.includes('<li>'));
   }
 });
+
+import { pilas, operacion, armar as armarLsp, lspJuego } from '../src/juegos/lsp.js';
+
+test('LSP: push, swap, pop, PHP y etiqueta VPN', () => {
+  // sin PHP: cada enlace lleva la etiqueta que anunció el siguiente; PE2 hace pop
+  const a = { anuncia: [null, 100, 200, 300], vpn: null };
+  assert.deepEqual(pilas(a), [[100], [200], [300]]);
+  assert.deepEqual([0, 1, 2, 3].map((i) => operacion(a, i)), ['push', 'swap', 'swap', 'pop']);
+  // con PHP: el último anunció 3 y al último enlace no va etiqueta
+  const b = { anuncia: [null, 100, 200, 3], vpn: null };
+  assert.deepEqual(pilas(b), [[100], [200], []]);
+  assert.deepEqual([0, 1, 2, 3].map((i) => operacion(b, i)), ['push', 'swap', 'pop', 'ip']);
+  // VPN de capa 3: la etiqueta VPN viaja abajo y al final queda sola
+  const c = { anuncia: [null, 100, 3], vpn: 17 };
+  assert.deepEqual(pilas(c), [[100, 17], [17]]);
+  assert.deepEqual([0, 1, 2].map((i) => operacion(c, i)), ['push2', 'pop', 'popvpn']);
+});
+
+test('rondas del juego de la unidad 10', () => {
+  for (const { id } of lspJuego.niveles) for (let i = 0; i < 400; i++) {
+    const c = armarLsp(id);
+    assert.ok(!c.anuncia.slice(1, -1).includes(3), 'implicit null solo en el último');
+    if (id === 'facil') assert.ok(!c.anuncia.includes(3) && c.vpn == null);
+    if (id !== 'dificil') assert.equal(c.vpn, null);
+    const r = lspJuego.generar(id);
+    assert.equal(new Set(r.opciones).size, r.opciones.length, 'opciones sin repetir');
+    assert.ok(r.opciones.length >= 4 && r.correcta >= 0 && r.correcta < r.opciones.length);
+  }
+});

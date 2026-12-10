@@ -61,6 +61,12 @@ import { mejorRuta } from './lecciones/mejor-ruta.js';
 import { politicas } from './lecciones/politicas.js';
 import { rpki } from './lecciones/rpki.js';
 import { flowspec } from './lecciones/flowspec.js';
+import { gre } from './lecciones/gre.js';
+import { mpls } from './lecciones/mpls.js';
+import { ldp } from './lecciones/ldp.js';
+import { vrfLite } from './lecciones/vrf-lite.js';
+import { l3vpn } from './lecciones/l3vpn.js';
+import { vxlanEvpn } from './lecciones/vxlan-evpn.js';
 
 export const UNIDADES = [
   { n: 0, nivel: 'N1', u: 'p1', title: 'Entorno y capa física', blurb: 'banco de trabajo, capas, medios, virtualización y la CLI de IOS' },
@@ -88,6 +94,7 @@ export const LECCIONES = [bancoDeTrabajo, capas, medios, virtualizacion, cliIos,
   firewall, acl, seguridadL2, aaa, ipsec,
   wireshark, udp, tcp, conversaciones, capturaGrande,
   nsm, zeek, suricata, tlsDnsCifrado, incidentes,
-  sistemasAutonomos, sesionesBgp, mejorRuta, politicas, rpki, flowspec];
+  sistemasAutonomos, sesionesBgp, mejorRuta, politicas, rpki, flowspec,
+  gre, mpls, ldp, vrfLite, l3vpn, vxlanEvpn];
 export const unidad = (n) => UNIDADES.find((x) => x.n === n);
 export const leccionesDe = (n) => LECCIONES.filter((l) => l.unidad === n);
