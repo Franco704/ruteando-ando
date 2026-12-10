@@ -233,3 +233,50 @@ test('rondas de los juegos de la unidad 4', () => {
     }
   }
 });
+
+import { intercambio, resolver, doraJuego, dnsJuego } from '../src/juegos/servicios.js';
+
+test('DHCP: el intercambio coincide con dhcp.pcap y con el relay de The Ultimate PCAP', () => {
+  const par = (p) => `${p.src} → ${p.dst}`;
+  // dhcp.pcap: sin relay, bandera B apagada → OFFER y ACK en unicast a yiaddr
+  assert.deepEqual(intercambio({ servidor: '192.168.0.1', ip: '192.168.0.10' }).map(par),
+    ['0.0.0.0 → 255.255.255.255', '192.168.0.1 → 192.168.0.10', '0.0.0.0 → 255.255.255.255', '192.168.0.1 → 192.168.0.10']);
+  // Ultimate, paquetes 36937 a 36946: relay 192.168.69.1, servidor 192.168.3.53, del 67 al 67 con giaddr
+  const r = intercambio({ servidor: '192.168.3.53', ip: '192.168.69.240', relay: '192.168.69.1' });
+  assert.deepEqual(r.slice(0, 4).map(par), ['0.0.0.0 → 255.255.255.255', '192.168.69.1 → 192.168.3.53', '192.168.3.53 → 192.168.69.1', '192.168.69.1 → 192.168.69.240']);
+  assert.ok(r.filter((p) => p.de !== 'cliente').every((p) => p.giaddr === '192.168.69.1'));
+  assert.deepEqual([r[1].sport, r[1].dport, r[2].dport], [67, 67, 67]);
+  // bandera B prendida: la respuesta va a broadcast; renovación: unicast con ciaddr, sin relay
+  assert.equal(intercambio({ servidor: 's', ip: 'i', b: true })[1].dst, '255.255.255.255');
+  assert.deepEqual(intercambio({ servidor: 's', ip: 'i', relay: 'g', renovar: true }).map(par), ['i → s', 's → i']);
+});
+
+test('DNS: el ejemplo de Systems Approach §9.3.1, caché, alias y NXDOMAIN', () => {
+  const r = resolver('penguins.cs.princeton.edu');
+  assert.deepEqual(r.pasos.map((p) => p.zona), ['.', 'edu', 'princeton.edu', 'cs.princeton.edu']);
+  assert.equal(r.ip, '128.112.155.166');
+  assert.equal(resolver('penguins.cs.princeton.edu', { zonas: ['edu'] }).pasos.length, 3);
+  assert.equal(resolver('email.princeton.edu', { zonas: ['princeton.edu', 'cs.princeton.edu'] }).pasos.length, 1, 'la zona cs no sirve para email');
+  const c = resolver('penguins.cs.princeton.edu', { respuestas: { 'penguins.cs.princeton.edu': { A: '1.2.3.4' } } });
+  assert.deepEqual([c.pasos.length, c.ip], [0, '1.2.3.4']);
+  // alias a otra rama: después de la raíz, ar, com.ar y tienda.com.ar, vuelve a la raíz por com
+  const a = resolver('www.tienda.com.ar');
+  assert.deepEqual(a.pasos.map((p) => p.zona), ['.', 'ar', 'com.ar', 'tienda.com.ar', '.', 'com', 'ejemplo.com']);
+  assert.equal(a.ip, '203.0.113.80');
+  assert.deepEqual(resolver('www.cs.princeton.edu', { zonas: ['cs.princeton.edu'] }).pasos.map((p) => p.tipo), ['cname', 'respuesta'], 'el alias en la misma zona');
+  const nx = resolver('wwww.ejemplo.com', { zonas: ['com'] });
+  assert.deepEqual([nx.pasos.at(-1).tipo, nx.ip, nx.pasos.length], ['nxdomain', null, 2]);
+});
+
+test('rondas de los juegos de la unidad 5', () => {
+  for (const j of [doraJuego, dnsJuego]) {
+    for (const { id: nivel } of j.niveles) {
+      for (let i = 0; i < 300; i++) {
+        const r = j.generar(nivel);
+        assert.ok(r.opciones.length >= 3, `${j.id} ${nivel}: al menos 3 opciones`);
+        assert.equal(new Set(r.opciones).size, r.opciones.length, `${j.id} ${nivel}: sin repetidas`);
+        assert.ok(r.correcta >= 0, `${j.id} ${nivel}: la correcta está`);
+      }
+    }
+  }
+});

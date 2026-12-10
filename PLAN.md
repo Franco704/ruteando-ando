@@ -44,7 +44,7 @@ Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda e
 - [x] **Fase 3**: unidad 2 (8 lecciones nuevas + ARP, 2 juegos nuevos, 1 lab nuevo, tarea de unidad; 14 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 4**: unidad 3 (6 lecciones, 2 juegos, 1 lab con containerlab, tarea de unidad; 17 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 5**: unidad 4 (6 lecciones, 2 juegos, 1 lab en Packet Tracer, tarea de unidad; 20 tests; Firefox headless en escritorio y 390 px)
-- [ ] **Fase 6**: unidad 5
+- [x] **Fase 6**: unidad 5 (7 lecciones, 2 juegos, 2 labs, tarea de unidad; 23 tests; Firefox headless en escritorio y 390 px)
 - [ ] **Fase 7**: unidad 6
 - [ ] **Fase 8**: unidad 7
 - [ ] **Fase 9**: unidad 8
@@ -117,16 +117,16 @@ Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea
 - [x] Tarea (en `ipv6-seguridad`): "Dual stack en tres sedes (y el piloto que salió raro)": plan /64 por sede y VLAN, estáticas, un RA falso desde un puerto de usuario y una estática de Central que arma un bucle
 
 ### Unidad 5: Servicios: DHCP, DNS, NAT, NTP, SNMP, Syslog (N1)
-- [ ] `dhcp`: DHCPv4: cliente, servidor y relay (CCNA 1.7; RFC 2131; captura dhcp; Kurose lab DHCP)
-- [ ] `dns`: DNS y sus registros: A, AAAA, CNAME, MX, NS, PTR (CCNA 4.4; RFC 1034, 1035; captura dns; Kurose lab DNS)
-- [ ] `nat`: NAT y PAT (CCNA 4.3; RFC 3022; Kurose lab NAT)
-- [ ] `ntp`: NTP (RFC 5905)
-- [ ] `snmp`: SNMP (CCNA 5.4; RFC 3411; SA cap. 9)
-- [ ] `syslog`: Syslog y cómo leer sus mensajes (CCNA 5.6; RFC 5424)
-- [ ] `transferencia`: SSH, SFTP/SCP, FTP y TFTP (CCNA 4.2)
-- [ ] Juegos: **Ordená el DORA** (mensajes y campos clave) · **Seguí la resolución DNS** (recursiva paso a paso, con caché al azar)
-- [ ] Lab: DHCP + NAT en Packet Tracer; servidor `dnsmasq` entre namespaces (sudo). Jeremy: CCNA Day 37 a 41, 43 a 45
-- [ ] Tarea: "los usuarios nuevos no navegan": DHCP sin relay y PAT mal definido
+- [x] `dhcp`: DHCPv4: cliente, servidor y relay (CCNA 1.7; RFC 2131; SA §3.3.7; captura dhcp.pcap y relay/NAK de The Ultimate PCAP)
+- [x] `dns`: DNS y sus registros: A, AAAA, CNAME, MX, NS, PTR (CCNA 4.4; RFC 1034, 1035; SA §9.3.1; captura dns.cap)
+- [x] `ntp`: NTP (RFC 5905; captura: NTP de The Ultimate PCAP, servidor de estrato 1 con DCF77)
+- [x] `snmp`: SNMP (CCNA 5.4; RFC 3411; SA §9.3.2; captura: v1, v2c, trap y v3 de The Ultimate PCAP)
+- [x] `syslog`: Syslog y cómo leer sus mensajes (CCNA 5.6; RFC 5424; captura: syslog de IOS de The Ultimate PCAP)
+- [x] `transferencia`: SSH, SFTP/SCP, FTP y TFTP (CCNA 4.2; sin RFC en la carpeta; captura: TFTP, FTP y SSH de The Ultimate PCAP)
+- [x] `nat`: NAT y PAT (CCNA 4.3; RFC 3022; trazas de NAT de Kurose). Cierra la unidad
+- [x] Juegos: **Ordená el DORA** (`dora`, en `dhcp`: qué mensaje sigue, incluido el NAK; IP de origen y destino con y sin bandera B, renovación y T1/T2; con relay, destino y giaddr) · **Seguí la resolución DNS** (`dns-resolucion`, en `dns`: a quién pregunta primero, qué le contestan, cuántas consultas; caché al azar, CNAME a otra rama y NXDOMAIN)
+- [x] Labs: servidor DHCP y DNS con `dnsmasq` entre namespaces (en `dhcp`, sudo; Jeremy CCNA Day 38 y 39) · DHCP, PAT y NAT estático en Packet Tracer (en `nat`; Jeremy CCNA Day 39, 44 y 45)
+- [x] Tarea (en `nat`): "Los usuarios nuevos no navegan": VLAN nueva sin `ip helper-address` ni ámbito, sin `ip nat inside` y fuera de la ACL del PAT, y dos logs sin NTP que no se pueden alinear
 
 ### Unidad 6: Seguridad de la red: ACL, L2, AAA, IPsec (N1–N2)
 - [ ] `firewall`: políticas y tipos de firewall (NIST 800-41r1)
@@ -255,6 +255,7 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] Lab "Dos LAN y un router con namespaces" (`src/lecciones/banco-de-trabajo.js`) y la captura con tcpdump del paso 4
 - [ ] Lab "Fragmentación entre dos namespaces" (`src/lecciones/cabecera-ipv4.js`): que `ping -M do -s 972` pase y `-s 973` falle con MTU 1000, y lo que muestra tcpdump (flags [+], offset en bytes)
 - [ ] Comandos de los desafíos de captura (arriba)
+- [ ] Lab "Un servidor DHCP y DNS con dnsmasq entre namespaces" (`src/lecciones/dhcp.js`): que `/etc/netns/cli/resolv.conf` evite pisar el DNS del equipo; las opciones de `dnsmasq` (lease de 2 min como mínimo, `--local=/lab/`, `--address`); `dhcpcd -4 -B -C resolv.conf` y `dhclient -4 -d -v` dentro del namespace; que la renovación salga en unicast a los 60 s; NXDOMAIN para `nada.lab`
 - [ ] Lab "OSPF entre tres routers FRR con containerlab" (`src/lecciones/ospfv2.js`): si `frr-ssh:latest` falta y `frrouting/frr:latest` alcanza; el `tcpdump` con `ip netns exec` sobre el contenedor; que r1 vea 10.0.3.0/24 por dos saltos (ECMP); que `ip ospf hello-interval 5` en r2 tire el vecino a los 40 s
 
 ## A verificar en Packet Tracer
@@ -281,6 +282,13 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] icmpv6-ndp: `show ipv6 neighbors`, `debug ipv6 nd`
 - [ ] slaac-dhcpv6: el lab completo; `ipv6 address autoconfig`/`dhcp`, `ipv6 nd other-config-flag`/`managed-config-flag`, `ipv6 dhcp pool`; si Packet Tracer arma el identificador con EUI-64 o al azar
 - [ ] ipv6-seguridad: `ipv6 route` (link-local con interfaz, flotante), RA guard (`ipv6 nd raguard policy`, `device-role`, `attach-policy`), si Packet Tracer lo soporta; formato de las salidas de la tarea
+- [ ] dhcp: `ip dhcp excluded-address`, `ip dhcp pool` (network, default-router, dns-server, lease), `ip helper-address`, `ip address dhcp`, `show ip dhcp binding` y `pool`
+- [ ] dns: `ip name-server`, `ip domain-name`, `ip host`, `no ip domain-lookup`, `show hosts`
+- [ ] ntp: `ntp server`, `ntp master`, `clock timezone`, `show ntp associations` y `status` (formato de la salida)
+- [ ] snmp: `snmp-server community ... RO <acl>`, `location`, `host`, `enable traps`, `group ... v3 priv`, `user ... auth sha ... priv aes 128` (¿Packet Tracer tiene v3?)
+- [ ] syslog: `logging host`, `logging trap`, `logging buffered`, `service timestamps log datetime msec localtime show-timezone`, `service sequence-numbers`, `logging source-interface`, `logging synchronous`; formato `%FAC-SEV-MNEMONIC`
+- [ ] transferencia: `copy running-config tftp:` y `scp://`, `ip scp server enable`, `archive` con `path` y `write-memory`, `verify /md5`
+- [ ] nat: el lab completo; `ip nat inside source list ... overload`, `static` (también con puerto), `pool`, `show ip nat translations` y `statistics`, los términos inside/outside local/global, que R1 responda ARP por la dirección de la estática; formato de las salidas de la tarea
 
 ## A verificar sin Packet Tracer (sin fuente en la carpeta)
 - [ ] banco-de-trabajo: sintaxis de `ip netns` / `ip -n` (comprobar con `man ip-netns`)
@@ -310,6 +318,13 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] slaac-dhcpv6: DHCPv6 sin opción de router por defecto, DNS en el RA (RFC 8106), correlacionar cachés de vecinos con tablas MAC
 - [ ] ipv6-seguridad: IPv6 activo y preferido por defecto en los sistemas, RA con lifetime 0 como ataque, RA guard (RFC 6105), DHCPv6 guard, uso real de SEND
 - [ ] Comandos de Linux y Windows de la unidad 4 (`ip -6`, `ping -6`, `netsh ... neighbors`, `ipconfig`)
+- [ ] dhcp: servidor falso y agotamiento del pool; `ipconfig /release` y `/renew`, `ip -4 addr` (dynamic, valid_lft), `dhclient`
+- [ ] dns: opciones de `nslookup`, `dig` (+trace, -x), `resolvectl`, `ipconfig /displaydns`; túneles y DGA por DNS, puertos de origen al azar
+- [ ] ntp: `timedatectl`, `chronyc sources`, `w32tm`; amplificación con NTP
+- [ ] snmp: nombres de los OID de la captura (IF-MIB, HOST-RESOURCES-MIB), puertos 161 y 162 (RFC 3417), communities (RFC 3584), `snmpget` y `snmpwalk`
+- [ ] syslog: UDP 514 (RFC 5426), formato BSD (RFC 3164), `%SYS-5-CONFIG_I`, `logger`, `journalctl -p`
+- [ ] transferencia: toda la lección (RFC 1350, 959 y 4251 a 4254 no están): puertos, modo activo y pasivo, bloques de TFTP; comandos `scp`, `sftp`, `sha256sum`
+- [ ] nat: registros de NAT para investigar y CGNAT
 
 ## Decisiones y notas
 - Los juegos propuestos se mantienen; en U0 se agregan dos (no estaban en la lista) y U2 queda con tres porque el pedido trae tres.
@@ -331,3 +346,8 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - U3: el juego "Camino OSPF por costo" quedó en `dv-ls` (donde se explica Dijkstra) y no en `ospfv2`, que ya tiene el lab. La distancia administrativa no tiene fuente (RFC 1812 la deja en "Vendor Policy"): por eso el juego de longest prefix match no la usa.
 - U2: los datos de captura salen de tshark sobre stp.pcap, vlan.cap.gz, cdp.pcap y lldp.minimal.pcap (conteos por VLAN, router .254 en nueve VLAN, ping entre VLAN 6 y 32 con TTL 63 y vuelta asimétrica, BPDU con 0x8064, TLV de LLDP duplicados).
 - Juegos de opción múltiple o de texto con el mismo marco; si un juego necesita arrastrar y soltar, agregarlo al marco con alternativa por teclado.
+- U5: el orden de la unidad es dhcp, dns, ntp, snmp, syslog, transferencia, nat. `nat` va última (el plan la tenía tercera) para que la tarea, que es de DHCP y NAT, quede en su lección y siga valiendo "la tarea va en la última lección". La tarea usa además syslog y NTP, que ya se vieron.
+- U5: dos labs (como U1): `dnsmasq` en namespaces en `dhcp` (aviso sin fuente) y DHCP + NAT en Packet Tracer en `nat` (aviso de IOS). `dns` no tiene lab propio: el de `dhcp` termina con consultas a `dnsmasq`.
+- U5: datos de captura con tshark: dhcp.pcap (bandera B apagada, xid distinto entre Discover y Request, router y DNS pedidos y no dados, T1/T2 = 50/87,5 %); dns.cap (TTL 86400 → 86340 con 60 s y 0,4 ms, CNAME sin AAAA con RCODE 0, NXDOMAIN, SRV de un dominio .local a un DNS externo); The Ultimate PCAP: relay 36937–36946 (giaddr 192.168.69.1, hops 1, 67→67), NAK 3416–3418, NTP 5080–5081 (estrato 1, DCF77, T2 anterior a T1), SNMP 4073/21546/32597/36955–36957, syslog 2248–3787 y 5239 (PRI 189/187/190, un segundo de desfase constante con la captura), TFTP 5928–5951, FTP 22955–23035, SSH 5211–5213; trazas NAT de Kurose (puerto 53924 conservado, TTL 64 → 63).
+- U5: communities de SNMP y contraseñas de FTP se muestran recortadas, como la de Telnet en U0. El contenido del respaldo TFTP no se muestra.
+- U5: el juego DNS usa las zonas del ejemplo de Systems Approach (edu, princeton.edu, cs.princeton.edu, com) y zonas inventadas con direcciones de documentación (ar, com.ar, tienda.com.ar, ejemplo.com). El modelo del DORA se comprueba en los tests contra dhcp.pcap y el relay de The Ultimate PCAP.
