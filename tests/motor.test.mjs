@@ -376,3 +376,36 @@ test('rondas del juego de la unidad 8', () => {
     assert.equal(vistas.size, 3, `${id}: salen los tres veredictos`);
   }
 });
+
+import { mejorRuta, armar as armarBgp, bgpJuego } from '../src/juegos/bgp.js';
+
+test('BGP: proceso de decisión de RFC 4271 §9.1.2.2', () => {
+  const r = (o) => ({ lp: 100, camino: [64501, 64496], origen: 'IGP', ibgp: false, costo: 10, rid: '192.0.2.9', par: '198.51.100.9', ...o });
+  // LOCAL_PREF manda aunque el camino sea más largo
+  assert.equal(mejorRuta([r({}), r({ lp: 200, camino: [64502, 64497, 64498, 64496] })]).gana, 1);
+  // un AS_SET cuenta como 1
+  assert.equal(mejorRuta([r({ camino: [64501, 64497, 64496] }), r({ camino: [64502, [64497, 64498, 64499]] })]).gana, 1);
+  // ORIGIN: IGP < EGP < INCOMPLETE
+  assert.equal(mejorRuta([r({ origen: 'INCOMPLETE' }), r({ origen: 'EGP' })]).gana, 1);
+  // MED solo entre rutas del mismo AS vecino: con vecinos distintos decide el costo
+  assert.equal(mejorRuta([r({ med: 5, costo: 30 }), r({ camino: [64502, 64496], med: 100, costo: 10 })]).gana, 1);
+  assert.equal(mejorRuta([r({ med: 50 }), r({ med: 5, costo: 30 })]).gana, 1);
+  // sin MED cuenta como 0
+  assert.equal(mejorRuta([r({ med: 10 }), r({ costo: 30 })]).gana, 1);
+  // eBGP sobre iBGP, antes que el costo
+  assert.equal(mejorRuta([r({ ibgp: true, costo: 1 }), r({ costo: 50 })]).gana, 1);
+  // NEXT_HOP inalcanzable queda fuera aunque tenga más LOCAL_PREF
+  assert.equal(mejorRuta([r({ lp: 500, resoluble: false }), r({})]).gana, 1);
+  // desempates finales: router ID y dirección del par
+  assert.equal(mejorRuta([r({ rid: '192.0.2.20' }), r({ rid: '192.0.2.3' })]).gana, 1);
+  assert.equal(mejorRuta([r({ par: '198.51.100.20' }), r({ par: '198.51.100.3' })]).gana, 1);
+});
+
+test('rondas del juego de la unidad 9', () => {
+  for (const { id } of bgpJuego.niveles) for (let i = 0; i < 400; i++) {
+    const { rutas, k, paso } = armarBgp(id);
+    assert.equal(mejorRuta(rutas).gana, k, `${id} ${paso}`);
+    const ronda = bgpJuego.generar(id);
+    assert.ok(ronda.correcta >= 0 && ronda.correcta < ronda.opciones.length && ronda.explicacion.includes('<li>'));
+  }
+});

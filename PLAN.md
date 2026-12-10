@@ -48,7 +48,7 @@ Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda e
 - [x] **Fase 7**: unidad 6 (5 lecciones, 1 juego, 2 labs, tarea de unidad; 25 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 8**: unidad 7 (5 lecciones, 2 juegos, 1 lab con namespaces, tarea de unidad; 28 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 9**: unidad 8 (5 lecciones, 1 juego, 1 lab con Zeek sin sudo, tarea de unidad; 30 tests; Firefox headless en escritorio y 390 px)
-- [ ] **Fase 10**: unidad 9
+- [x] **Fase 10**: unidad 9 (6 lecciones, 1 juego, 1 lab con containerlab + FRR (sudo), tarea de unidad; 32 tests; Firefox headless en escritorio y 390 px)
 - [ ] **Fase 11**: unidad 10
 - [ ] **Fase 12**: unidad 11
 - [ ] **Fase 13**: unidad 12
@@ -159,15 +159,15 @@ Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea
 - [x] Tarea (en `incidentes`): "Triage de tres alertas": túnel DNS que es el antivirus en ROT13 (FP), fuerza bruta SSH exitosa en el bastión con subida y barrido del 445 (incidente con línea de tiempo y contención) y path traversal con 404 (sin impacto)
 
 ### Unidad 9: BGP y routing de Internet (N3)
-- [ ] `sistemas-autonomos`: sistemas autónomos y routing entre dominios (CNP3 protocols_bgp)
-- [ ] `sesiones-bgp`: sesiones eBGP e iBGP (RFC 4271; captura bgp)
-- [ ] `mejor-ruta`: atributos y selección de la mejor ruta (CNP3 protocols_bgp)
-- [ ] `politicas`: políticas y filtrado de rutas (RFC 7454; CNP3 exercises_routing-policies)
-- [ ] `rpki`: RPKI y validación de origen (RFC 6811)
-- [ ] `flowspec`: FlowSpec para mitigar ataques (Day One, solo resumir)
-- [ ] Juegos: **Mejor ruta BGP** (rutas con atributos al azar; aplicar el orden de decisión)
-- [ ] Lab: `70-labs/bgplab` (MIT) o `bgp-ebgp-basics` con containerlab + FRR (sudo)
-- [ ] Tarea: política de un AS multihomed: qué anunciar, qué aceptar y por dónde salir
+- [x] `sistemas-autonomos`: dominios stub y de tránsito, IXP, cliente-proveedor y costo compartido, exportación y LOCAL_PREF por relación, caminos asimétricos (CNP3 protocols_bgp; RFC 4271 §1.1)
+- [x] `sesiones-bgp`: TCP 179, OPEN/UPDATE/KEEPALIVE/NOTIFICATION, Hold Time, estados, RIB, eBGP e iBGP (AS_PATH vacío, NEXT_HOP, sin reenvío entre pares internos) (RFC 4271; CNP3; captura bgp.pcap)
+- [x] `mejor-ruta`: atributos y proceso de decisión de RFC 4271 §9.1.2; LOCAL_PREF para salir, prepending/MED/más específicos para entrar (CNP3 local-pref; captura bgp.pcap)
+- [x] `politicas`: RFC 7454 (ACL al 179, TCP-AO/MD5, GTSM, filtros de prefijos, máximo de prefijos, AS_PATH, red hoja multihomed); CNP3 (originar estáticamente)
+- [x] `rpki`: ROA, VRP, origen de una ruta, Valid/Invalid/NotFound con ejemplos, AS0, lo que no frena (RFC 6811; RFC 7454 §6.1.2.2.2)
+- [x] `flowspec`: ruta de descarte, filtros, D/RTBH, S/RTBH, FlowSpec (componentes, acciones, validación, límites) (Day One, solo resumido). Cierra la unidad
+- [x] Juegos: **Mejor ruta BGP** (`bgp-mejor-ruta`, en `mejor-ruta`: fácil LOCAL_PREF y AS_PATH; medio ORIGIN, MED y eBGP; difícil NEXT_HOP inalcanzable, AS_SET, MED de AS distintos, costo y router ID). Función pura `mejorRuta` con tests
+- [x] Lab: `bgp-ebgp-basics` de containerlab-free-labs con FRR (en `sesiones-bgp`, sudo): sesiones, AS_PATH, el lazo del AS 100 partido y `allowas-in`, NOTIFICATION al apagar un vecino. bgplab queda recomendado (enlace)
+- [x] Tarea (en `flowspec`): "La política BGP de una PyME con dos proveedores": filtros, preferencias, protección de sesiones, ROA, caída del principal y plan ante DDoS con FlowSpec/RTBH
 
 ### Unidad 10: MPLS, VPN L3 y overlays (N3)
 - [ ] `mpls`: etiquetas, LSP, push, swap y pop (RFC 3031; Day One; captura mpls-basic)
@@ -259,6 +259,7 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] Lab "OSPF entre tres routers FRR con containerlab" (`src/lecciones/ospfv2.js`): si `frr-ssh:latest` falta y `frrouting/frr:latest` alcanza; el `tcpdump` con `ip netns exec` sobre el contenedor; que r1 vea 10.0.3.0/24 por dos saltos (ECMP); que `ip ospf hello-interval 5` en r2 tire el vecino a los 40 s
 - [ ] Lab "Un firewall con estado en VyOS con containerlab" (`src/lecciones/firewall.js`): que `br_netfilter` haga falta; nombres de los contenedores; que la configuración tenga el conjunto `WAN-LAN` con drop por defecto y reglas 10 y 20; la sintaxis `set firewall ipv4 name ... rule 30` de la versión de VyOS de la imagen (el README usa `show firewall zone-policy`, de versiones viejas); que `nc` de busybox escuche con `-l -p 8080`; `show configuration commands | match firewall` y `show firewall`
 - [ ] Lab "Zeek sobre la traza TLS de Kurose" (`src/lecciones/zeek.js`, sin sudo pero no corrido acá: Zeek no está instalado y bajar la imagen con podman no se autorizó en la sesión): qué logs salen (¿`quic.log`, `x509.log`?), que la mayoría quede en `S1` y la de 34.226.161.166 en `OTH`, el estado de las que cierran con FIN y RST, que QUIC aparezca en `conn.log` como la de más bytes, que `ssl.log` traiga las 8 sesiones QUIC, y los comandos de `jq` del lab
+- [ ] Lab "eBGP entre cuatro routers FRR con containerlab" (`src/lecciones/sesiones-bgp.js`): imagen `frr-ssh:latest` o `frrouting/frr:latest`; nombres `clab-bgp-ebgp-basics-rN`; que `show ip bgp summary` muestre prefijos recibidos; AS_PATH `200 300` y NEXT_HOP 10.1.1.2 en r1; que r1 no tenga 192.168.4.0/24 y lo tenga después de `neighbor 10.1.1.2 allowas-in 1` + `clear ip bgp 10.1.1.2 soft in`; NOTIFICATION y retiro al hacer `neighbor 10.2.2.2 shutdown` en r2
 - [ ] Lab "Una conexión TCP entre dos namespaces" (`src/lecciones/tcp.js`): `nc -l -p 8080` contra `nc -l 8080` (OpenBSD); qué segmentos muestra `tcpdump -n -S`; si el servidor cierra solo con Ctrl+D del cliente; estados en `ss -tan`; RST con seq 0 y ack = ISN + 1; que `iptables` funcione dentro del namespace (o usar `nft`) y los reintentos del SYN (1, 2, 4 s)
 
 ## A verificar en Packet Tracer
@@ -344,6 +345,12 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] suricata: `suricata -r/-S/-l/-T` y `jq` sobre eve.json contra un Suricata instalado; que las dos reglas propias carguen (`http.uri; content:"../"` y `dns.query; content:...; nocase`)
 - [ ] tls-dns-cifrado: `openssl s_client -tls1_3 -servername`, `dig +tls` (desde qué versión); prácticas de "Mirada SOC" (JA3 como indicador, política de resolvedores, intercepción de TLS)
 - [ ] incidentes: `date -u -d @`, `jq -s 'sort_by(.ts)'`, `sha256sum`
+- [ ] sistemas-autonomos: communities para marcar el tipo de vecino (RFC 1997), `whois` a un IRR, `traceroute -A`, ASN de documentación (RFC 5398); fugas de rutas, firewall con estado y caminos asimétricos, fuentes de IP a AS
+- [ ] sesiones-bgp: comandos de FRR/IOS (`show ip bgp summary`, `neighbors`, `network`)
+- [ ] mejor-ruta: pasos propios de fabricantes (weight de Cisco, comparar MED entre AS); `route-map`, `set local-preference`, `set as-path prepend`
+- [ ] politicas: sintaxis de `prefix-list`, `ttl-security`, `password`, `maximum-prefix`; incidentes conocidos de Internet
+- [ ] rpki: práctica de descartar Invalid y proporción de rutas con ROA; RFC 6480/6482/8210; BGPsec y ASPA; comandos `show rpki` de FRR, validadores; monitoreo de prefijos y portales de los RIR
+- [ ] flowspec: RFC 5575 y su reemplazo RFC 8955 (no están; la lista de componentes y acciones sale del Day One de 2015); campo de Wireshark `bgp.update.path_attribute.mp_reach_nlri.safi` sin traza; sintaxis de FlowSpec en FRR/IOS
 - [ ] captura-grande: `capinfos`, `editcap -A/-B`, `mergecap`, `tshark -z io,phs` e `io,stat`; prácticas de "Mirada SOC" (hipótesis, cadena de custodia)
 
 ## Decisiones y notas
@@ -384,3 +391,7 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - U8: los logs del juego y de la tarea son inventados, con direcciones de documentación (RFC 5737), y el dominio del antivirus es ficticio (rep.antivirus-ejemplo.net) con la misma idea del ROT13 de Sophos. Las reglas de Suricata de la lección son propias (la documentación es CC BY-NC).
 - U8: el juego usa `pre.log` con `white-space: pre-wrap` (en `styles/ruteando.css`) para que las líneas JSON se lean a 390 px sin scroll lateral.
 - U7: el juego "¿Qué protocolo es?" usa 24 líneas de las fichas (wiki de Wireshark y trazas de Kurose) verificadas con tshark; el de TCP se comprueba en los tests contra la traza de Kurose y 200722_tcp_anon.
+- U9: el orden es sistemas-autonomos, sesiones-bgp, mejor-ruta, politicas, rpki, flowspec. La tarea (AS multihomed) va en `flowspec` porque el test exige la tarea en la última lección de la unidad, y así puede sumar el plan ante DDoS a la política de anuncios, filtros y ROA.
+- U9: el lab es `bgp-ebgp-basics` (containerlab-free-labs, MIT) y no bgplab, que pide netlab; bgplab queda recomendado. La guía del lab original dice en un ejercicio que r4 ve 192.168.1.0/24 "por AS 300, AS 200, AS 100", lo que contradice la regla de lazos: la solución del lab lo aclara.
+- U9: el juego sigue solo RFC 4271 §9.1.2 (sin weight ni opciones de fabricante). Con MED de AS distintos se aplica la regla de la RFC (solo dentro del mismo AS vecino), y una ruta sin MED cuenta como 0. Números de AS 64496–64511 y prefijos de RFC 5737.
+- U9: datos de bgp.pcap con tshark: OPEN de 192.168.0.15 y .33 en el AS 65033 (iBGP), Hold Time 180, sin capacidades; paquete 16: 172.16.0.0/16 INCOMPLETE y 192.168.4.0/22 IGP con AS_PATH {500,500} 65211, NEXT_HOP .15, LOCAL_PREF 100, communities 65215:1, 790:4, 340:250; paquete 17: 10.0.0.0/8 EGP, AS_PATH vacío, MED 0. Los campos de tshark son `bgp.update.path_attribute.*`.
