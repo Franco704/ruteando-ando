@@ -1,0 +1,34 @@
+/* Lo que Ruteando Ando agrega al estilo de Modulando Ando: terminales, dock, avisos, pie de licencia y el motor (juegos, labs, tareas, progreso). */
+pre { font: 400 .86rem/1.6 var(--f-mono); background: var(--codigo-fondo); color: var(--codigo-tinta); border: 1px solid var(--linea); border-radius: var(--r-2); padding: 12px 16px; margin: 0 0 1.5em; overflow-x: auto; scrollbar-width: thin; }
+pre .c { color: var(--tenue); }   /* comentario o salida */
+pre b { color: var(--acento-tinta); font-weight: 600; }   /* lo que hay que mirar */
+.dock { grid-template-columns: repeat(2, 1fr); }
+.licencia { font: 400 .84rem/1.5 var(--f-ui); color: var(--tenue); border-top: 1px solid var(--linea); padding-top: var(--e-4); margin: var(--e-7) 0 0; }
+.licencia a { color: inherit; }
+/* Lo que no tiene fuente en la carpeta de fuentes (por ejemplo, comandos de Cisco IOS) */
+.note.verificar { background: var(--aviso-suave); border-color: transparent; border-left-color: var(--aviso); }
+.note.verificar::before { content: 'A verificar en Packet Tracer'; display: block; font-weight: 700; color: var(--aviso); font-size: .85rem; margin-bottom: 4px; }
+
+/* ---------- Motor de estudio ---------- */
+.ind-avance { margin: 6px 0 10px; }
+.ind-avance .mod-medidor { width: 100%; }
+.lab-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+pre.topologia { line-height: 1.25; }
+.juego .table-wrap { margin-bottom: 1em; }
+.juego .lab-intro { max-width: none; }
+.j-marcador { font-size: .88rem; color: var(--tenue); margin: 0 0 8px !important; }
+.j-opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; margin-bottom: 12px; }
+.j-opciones .btn { min-height: 44px; justify-content: flex-start; text-align: left; font-family: var(--f-mono); font-size: .88rem; }
+.j-opciones .btn.j-bien { border-color: var(--ok); background: var(--ok-suave); }
+.j-opciones .btn.j-mal { border-color: var(--error); background: var(--error-suave); }
+.j-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.j-form input { flex: 1 1 200px; min-height: 44px; padding: 0 12px; font: 400 1rem var(--f-mono); border: 1px solid var(--linea); border-radius: 8px; background: var(--superficie); color: var(--tinta); }
+.j-fb .note { margin-bottom: 10px; }
+.j-fb ol { margin: 6px 0 0; }
+.criterios { list-style: none; padding: 0 !important; }
+.criterios label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; min-height: 32px; }
+.criterios input { width: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: var(--acento); }
+.criterios-cuenta { font: 600 .9rem var(--f-ui); color: var(--acento-tinta); }
+.juego td code { white-space: nowrap; overflow-wrap: normal; }   /* una MAC no se corta: la tabla se desplaza */
+/* Dato sin fuente que no se comprueba en Packet Tracer (hipervisores, comandos de Linux) */
+.note.verificar.sin-fuente::before { content: 'A verificar: sin fuente en la carpeta'; }

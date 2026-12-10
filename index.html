@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ruteando Ando</title>
+  <meta name="description" content="Guía de estudio de redes: de la capa física a BGP, MPLS y el SOC. Teoría, capturas reales, comandos, labs y RFC." />
+  <meta name="theme-color" content="#f3f2f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121120" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317152c'/%3E%3Cpath d='M6 24V12h8v-4h12M14 12v12h12' fill='none' stroke='%236fe0ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500..900&family=Red+Hat+Mono:wght@400..700&family=Red+Hat+Text:ital,wght@0,400..700;1,400&display=swap" />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/armazon.css" />
+  <link rel="stylesheet" href="styles/contenido.css" />
+  <link rel="stylesheet" href="styles/vistas.css" />
+  <link rel="stylesheet" href="styles/estudio.css" />
+  <link rel="stylesheet" href="styles/laboratorios.css" />
+  <link rel="stylesheet" href="styles/ruteando.css" />
+  <script>
+    // Tema guardado antes de pintar, para evitar el parpadeo
+    try { const t = localStorage.getItem('ra-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+
+  <header class="barra">
+    <button class="boton-icono boton-menu" id="botonMenu" type="button" aria-label="Abrir el índice" aria-expanded="false" aria-controls="cajon"></button>
+    <a class="marca" href="#/"><svg class="marca-signo" viewBox="0 0 30 18" aria-hidden="true"><path d="M2 15V7h9V2h17M11 7v8h17"/></svg>Ruteando Ando</a>
+    <nav class="barra-enlaces" aria-label="Accesos" id="barraEnlaces"></nav>
+    <button class="boton-icono" id="botonTema" type="button" aria-label="Cambiar entre tema claro y oscuro"></button>
+  </header>
+
+  <div class="marco">
+    <nav class="cajon" id="cajon" aria-label="Índice de unidades">
+      <div class="cajon-cabeza">
+        <p>Índice</p>
+        <button class="boton-icono" id="cerrarCajon" type="button" aria-label="Cerrar el índice"></button>
+      </div>
+      <label class="buscar">
+        <span class="sr-only">Buscar un tema</span>
+        <input type="search" id="buscar" placeholder="Buscar: ARP, OSPF, VLAN…" autocomplete="off" />
+      </label>
+      <ul class="herramientas" id="herramientas"></ul>
+      <div id="indice"></div>
+    </nav>
+    <div class="velo" id="velo" hidden></div>
+    <main id="principal" tabindex="-1">
+      <noscript><p>Esta guía necesita JavaScript.</p></noscript>
+    </main>
+    <aside class="riel" id="riel" aria-label="En esta lección"></aside>
+  </div>
+
+  <nav class="dock" aria-label="Accesos rápidos" id="dock"></nav>
+</body>
+</html>

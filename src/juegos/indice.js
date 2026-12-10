@@ -1,0 +1,11 @@
+// Registro de juegos: las lecciones los nombran por id en su campo juegos.
+import { arpFalso } from './arp-falso.js';
+import { encapsula } from './encapsula.js';
+import { latenciaJuego } from './latencia.js';
+import { subnettingJuego } from './subnetting.js';
+import { cabeceraJuego } from './cabecera.js';
+import { switchJuego } from './switch.js';
+import { stpJuego } from './stp.js';
+import { lpmJuego, ospfJuego } from './ruteo.js';
+
+export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego].map((j) => [j.id, j]));

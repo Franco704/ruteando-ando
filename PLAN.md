@@ -1,0 +1,319 @@
+# PLAN de Ruteando Ando
+
+Estado del proyecto para retomar en cualquier sesión. Marcá `[x]` al terminar cada ítem.
+
+## Cómo retomar
+1. Leer `../ruteando-ando-fuentes/CLAUDE.md` y `../ruteando-ando-fuentes/INDICE.md` (licencias, rutas, labs de Jeremy por unidad).
+2. Leer este archivo y buscar la primera fase sin terminar.
+3. Tomar `src/lecciones/arp.js` como modelo de lección.
+4. Antes de cerrar una fase: `npm test`, revisar en Firefox headless (escritorio y 390 px de ancho), actualizar este archivo y pedir OK antes de hacer commit.
+
+## Reglas que no se negocian
+- Palabras propias siempre. Solo CNP3 y Systems Approach se adaptan textualmente, con atribución. Fuentes al pie de cada lección.
+- Capturas de terceros: se enlazan, no se suben al repo. Las capturas propias de los desafíos las genera el autor (ver TODO de la fase 14).
+- Jeremy's IT Lab: solo recomendar el curso con enlace y el día o número de lab (campo `jeremy` del lab). Nunca copiar sus archivos.
+- Lo que no tiene fuente en la carpeta (comandos y salidas de IOS, valores por defecto) lleva `<div class="note verificar">` o `verificar: true` en el lab.
+- Datos sin fuente que no se comprueban en Packet Tracer (comandos de Linux, hipervisores, dúplex) llevan `<div class="note verificar sin-fuente">` (rótulo "A verificar: sin fuente en la carpeta") o `verificar: 'sin-fuente'` en el lab.
+- Labs con `sudo`: se escriben, se marcan `sudo: true` y se anotan en "Probar en local".
+
+## Motor (fase 0)
+Formato de una lección (`src/lecciones/<id>.js`, registrada en `src/temario.js`):
+
+| Campo | Qué es |
+|---|---|
+| `id`, `unidad`, `title`, `keywords`, `tldr`, `goals` | Identidad y cabecera. El `id` es la clave del progreso guardado: no cambiarlo después de publicar. |
+| `body` | HTML con el molde problema → funcionamiento → captura → comandos → lab → mirada SOC → RFC. `<!--lab-->` y `<!--juegos-->` marcan dónde van esas partes. |
+| `lab` | Plantilla de lab guiado (`src/estudio/plantillas.js`): `titulo, herramienta, sudo, verificar, enunciado, topologia, pasos[], verificacion, solucion, jeremy[]`. |
+| `juegos` | Ids de `src/juegos/indice.js`. |
+| `quiz` | 5 a 8 preguntas `{ q, o[], a, e }`. Con 70 % o más la lección queda completada (`localStorage`, clave `ra-quiz`). |
+| `tarea` | `{ titulo, escenario, entregables[], criterios[], solucion }`. Una por unidad, en la lección que cierra la unidad. |
+| `sources` | Fuentes al pie: `{ title, ref (archivo en la carpeta), url, points[] }`. |
+
+Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda es de opción múltiple (`opciones`, `correcta`) o de texto (`validar`, `respuesta`, `placeholder`), con `html` y `explicacion`. La lógica va en funciones puras con su test en `tests/`.
+
+## Fases
+- [x] **Fase 0**: motor común y migración de ARP
+  - [x] Cuestionario con corrección inmediata, explicación y puntaje (`src/estudio/cuestionario.js`)
+  - [x] Progreso por lección y por unidad en `localStorage`, con barras en el índice y en la portada (`src/estudio/progreso.js`)
+  - [x] Marco de juegos con niveles, rondas al azar y mejor racha por nivel (`src/juegos/marco.js`)
+  - [x] Plantillas de lab guiado y de tarea con criterios de autocorrección (`src/estudio/plantillas.js`)
+  - [x] Lección ARP migrada: lab en plantilla, juego "Tabla ARP bajo ataque", 8 preguntas y tarea "Internet anda lento en una sola PC"
+  - [x] Tests del motor (`npm test`) y prueba de punta a punta en Firefox headless
+- [x] **Fase 1**: unidad 0 (5 lecciones, 2 juegos, 2 labs, tarea; 8 tests; Firefox headless en escritorio y 390 px)
+- [x] **Fase 2**: unidad 1 (7 lecciones, 2 juegos, 2 labs, tarea; 11 tests; Firefox headless en escritorio y 390 px)
+- [x] **Fase 3**: unidad 2 (8 lecciones nuevas + ARP, 2 juegos nuevos, 1 lab nuevo, tarea de unidad; 14 tests; Firefox headless en escritorio y 390 px)
+- [x] **Fase 4**: unidad 3 (6 lecciones, 2 juegos, 1 lab con containerlab, tarea de unidad; 17 tests; Firefox headless en escritorio y 390 px)
+- [ ] **Fase 5**: unidad 4
+- [ ] **Fase 6**: unidad 5
+- [ ] **Fase 7**: unidad 6
+- [ ] **Fase 8**: unidad 7
+- [ ] **Fase 9**: unidad 8
+- [ ] **Fase 10**: unidad 9
+- [ ] **Fase 11**: unidad 10
+- [ ] **Fase 12**: unidad 11
+- [ ] **Fase 13**: unidad 12
+- [ ] **Fase 14**: integradores N1, N2 y N3, y desafíos de captura
+- [ ] **Fase 15**: revisión global (enlaces, avisos "a verificar", Firefox headless, accesibilidad, móvil)
+
+## Unidades
+Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea. Entre paréntesis, el tema del temario CCNA v2.0 y las fuentes principales del INDICE.
+
+### Unidad 0: Entorno y capa física (N1)
+- [x] `banco-de-trabajo`: Packet Tracer, namespaces de Linux, containerlab + FRR. Lab: dos LAN y un router con namespaces (sudo)
+- [x] `capas`: modelos de capas, encapsulamiento y demultiplexación (SA §1.3, CNP3). Captura: jerarquía de http.cap y túneles de The Ultimate PCAP
+- [x] `medios`: medios, codificación, rendimiento, hubs y dominios de colisión (SA §1.5, §2.1, §2.2, §2.6; CNP3). Captura: tiempo de bit en arp-storm
+- [x] `virtualizacion`: VM, contenedores, switches virtuales, VLAN y VXLAN (SA perspectiva cap. 3, RFC 7348). Captura: trama VXLAN 34506
+- [x] `cli-ios`: modos, running/startup, seguridad básica y SSH (todo IOS "a verificar"). Captura: sesión Telnet con contraseña en claro
+- [x] Juegos: **Encapsulá** (`capas`: capa de cada protocolo, orden de cabeceras, túneles y demultiplexación) · **¿Cuánto tarda el paquete?** (`medios`: propagación + transmisión + cola). Reemplaza a "Leé `show interfaces`": los contadores de IOS no tienen fuente y la fórmula de latencia sí (SA §1.5.1)
+- [x] Lab: primera red en Packet Tracer (PC, switch, router; hostname, contraseñas, usuario local, SSH, guardar). Jeremy: CCNA Day 04 y Day 42
+- [x] Tarea (en `cli-ios`): "La sucursal que tarda": respaldo contra ventas en un enlace de 1200 km, y Telnet contra SSH
+
+### Unidad 1: Direccionamiento IPv4 y subnetting (N1)
+- [x] `ipv4-direcciones`: direcciones, máscaras y prefijos (CCNA 1.3; CNP3 principles_network, SA §3.3.3)
+- [x] `subnetting`: subnetting y VLSM (SA §3.3.5)
+- [x] `cidr`: CIDR y sumarización (RFC 4632)
+- [x] `especiales`: privadas y de uso especial (RFC 1918, 6890)
+- [x] `cabecera-ipv4`: cabecera IPv4 y fragmentación (RFC 791; captura ipv4frags; Kurose lab IP)
+- [x] `icmp`: ICMP, ping y traceroute (RFC 792)
+- [x] `diag-cliente`: diagnosticar la configuración IP de un cliente (CCNA 1.3, 1.6)
+- [x] Juegos: **Subnetting a mano** (`subnetting`: red, broadcast, rango, hosts o máscara, de texto; niveles por octeto de corte) · **Leé la cabecera IPv4** (`cabecera-ipv4`: TTL, protocolo, largos, direcciones y fragmentación sobre un hex generado con checksum real)
+- [x] Labs: plan VLSM en Packet Tracer (en `subnetting`; Jeremy CCNA Day 08 y 15) · fragmentación con MTU 1000 y `ping -s`/`-M do` entre namespaces (en `cabecera-ipv4`, sudo; Jeremy ENCOR 004). ENCOR 011 y 012 no se nombran: ICMP no tiene lab propio
+- [x] Tarea (en `diag-cliente`): plan VLSM de 172.20.0.0/22 para cuatro sedes, resumen a anunciar y un ticket de máscara /24 en una red /26
+
+### Unidad 2: Switching, VLAN, STP, EtherChannel (N1)
+- [x] `ethernet`: Ethernet y la trama (CNP3 protocols_ethernet)
+- [x] `switch-aprende`: cómo aprende y reenvía un switch (CNP3 protocols_lan)
+- [x] `arp`: ARP, de la IP a la MAC (RFC 826; arp-storm; SA §3.3.6) **lección modelo**
+- [x] `vlan`: VLAN y trunks 802.1Q, DTP y VTP (CCNA 2.1; captura vlan)
+- [x] `inter-vlan`: ruteo entre VLAN y SVI (CCNA 2.1.d)
+- [x] `stp`: STP y Rapid PVST+: roles, estados, PortFast y guards (CCNA 2.5; captura stp)
+- [x] `etherchannel`: EtherChannel y LACP (CCNA 2.1.c)
+- [x] `cdp-lldp`: CDP y LLDP para validar la documentación (CCNA 2.3; capturas cdp y lldp)
+- [x] `puertos-acceso`: puertos de acceso para PC, teléfonos IP, AP y PoE (CCNA 2.2)
+- [x] Juegos: **Tabla ARP bajo ataque** · **El switch que aprende** (`switch-aprende`: por qué puertos sale cada trama; en difícil, dos VLAN con una tabla cada una) · **Elegí el root bridge** (`stp`: raíz, puerto raíz y puerto bloqueado con el orden de BPDU y los costos 802.1D de CNP3)
+- [x] Lab: VLAN, trunks y STP en Packet Tracer (en `stp`; Jeremy CCNA Day 16, 17, 20, 21, 22); ARP mantiene el suyo en namespaces
+- [x] Tarea (en `puertos-acceso`): "La red se cae cada vez que alguien enchufa algo": bucle por un switchito con dos cables, VLAN mal asignada y raíz de STP por defecto. La tarea vieja de ARP pasó a ser un "Caso para resolver" dentro de la lección, con su solución
+
+### Unidad 3: Routing: estático, OSPFv2/v3, FHRP (N1)
+- [x] `tabla-ruteo`: la tabla de ruteo: prefijo, distancia administrativa, métrica, longest prefix match (CCNA 3.1)
+- [x] `estaticas`: rutas estáticas: default, de red, de host, flotantes, IPv4 e IPv6 (CCNA 3.2)
+- [x] `dv-ls`: vector distancia y estado de enlace (CNP3 principles_dv, principles_linkstate)
+- [x] `ospfv2`: OSPFv2 de área única: vecinos, router ID, punto a punto, DR/BDR (CCNA 3.3; RFC 2328; captura ospf)
+- [x] `ospfv3`: OSPFv3 (RFC 5340)
+- [x] `fhrp`: HSRP y VRRP (CCNA 3.4; RFC 2281, 5798)
+- [x] Juegos: **Longest prefix match** (`lpm`, en `tabla-ruteo`: rutas anidadas sobre una misma base; fácil con /8, /16 y /24) · **Camino OSPF por costo** (`ospf-costo`, en `dv-ls`: costo total con Dijkstra y, en difícil, siguiente salto; descarta topologías con empate)
+- [x] Lab: OSPF entre tres routers FRR con containerlab (en `ospfv2`; se clona ospf-basics, MIT, no se copia; sudo). Jeremy: CCNA Day 26 a 28
+- [x] Tarea (en `fhrp`): "La factura del 4G y el router que no tiene vecinos": flotante con distancia 100 contra OSPF, Hello 30/120 contra 10/40 y HSRP sin tracking
+
+### Unidad 4: IPv6 (N1–N3)
+- [ ] `ipv6-direcciones`: notación, abreviado y prefijos (CCNA 1.4; RFC 4291)
+- [ ] `ipv6-tipos`: tipos de direcciones y EUI-64 modificado (RFC 4291)
+- [ ] `cabecera-ipv6`: cabecera y extensiones (RFC 8200)
+- [ ] `icmpv6-ndp`: ICMPv6 y Neighbor Discovery: el ARP de IPv6 (RFC 4443, 4861; captura v6)
+- [ ] `slaac-dhcpv6`: SLAAC y DHCPv6 (RFC 4862, 8415)
+- [ ] `ipv6-seguridad`: rutas estáticas IPv6 y RA guard (CCNA 4.7.d)
+- [ ] Juegos: **Abreviar y expandir IPv6** (direcciones al azar, ida y vuelta) · **Generá la dirección EUI-64** (desde una MAC al azar)
+- [ ] Lab: IPv6 dual stack entre namespaces con SLAAC (sudo) o en Packet Tracer. Jeremy: CCNA Day 31 a 33
+- [ ] Tarea: migrar una LAN a dual stack con un plan de prefijos /64
+
+### Unidad 5: Servicios: DHCP, DNS, NAT, NTP, SNMP, Syslog (N1)
+- [ ] `dhcp`: DHCPv4: cliente, servidor y relay (CCNA 1.7; RFC 2131; captura dhcp; Kurose lab DHCP)
+- [ ] `dns`: DNS y sus registros: A, AAAA, CNAME, MX, NS, PTR (CCNA 4.4; RFC 1034, 1035; captura dns; Kurose lab DNS)
+- [ ] `nat`: NAT y PAT (CCNA 4.3; RFC 3022; Kurose lab NAT)
+- [ ] `ntp`: NTP (RFC 5905)
+- [ ] `snmp`: SNMP (CCNA 5.4; RFC 3411; SA cap. 9)
+- [ ] `syslog`: Syslog y cómo leer sus mensajes (CCNA 5.6; RFC 5424)
+- [ ] `transferencia`: SSH, SFTP/SCP, FTP y TFTP (CCNA 4.2)
+- [ ] Juegos: **Ordená el DORA** (mensajes y campos clave) · **Seguí la resolución DNS** (recursiva paso a paso, con caché al azar)
+- [ ] Lab: DHCP + NAT en Packet Tracer; servidor `dnsmasq` entre namespaces (sudo). Jeremy: CCNA Day 37 a 41, 43 a 45
+- [ ] Tarea: "los usuarios nuevos no navegan": DHCP sin relay y PAT mal definido
+
+### Unidad 6: Seguridad de la red: ACL, L2, AAA, IPsec (N1–N2)
+- [ ] `firewall`: políticas y tipos de firewall (NIST 800-41r1)
+- [ ] `acl`: ACL estándar, extendidas, numeradas y con nombre (CCNA 4.6)
+- [ ] `seguridad-l2`: port security, DHCP snooping, DAI y storm control (CCNA 4.7)
+- [ ] `aaa`: usuarios locales, RADIUS y TACACS+ (CCNA 4.1; RFC 2865, 8907)
+- [ ] `ipsec`: IPsec y VPN de sitio a sitio y de acceso remoto (CCNA 4.5; RFC 4301, 7296)
+- [ ] Juegos: **¿Pasa o no pasa?** (ACL y paquete generados; evaluar en orden con el deny implícito)
+- [ ] Lab: ACL y seguridad de capa 2 en Packet Tracer; firewall en `vyos-firewall-basics` (containerlab, sudo). Jeremy: CCNA Day 34, 35, 42, 49 a 51
+- [ ] Tarea: escribir la política de ACL para tres zonas y justificar el orden de las reglas
+
+### Unidad 7: Captura y análisis de tráfico (N1–N2)
+- [ ] `wireshark`: captura, filtros de captura y de visualización (Wireshark User's Guide)
+- [ ] `udp`: UDP (RFC 768; Kurose lab UDP)
+- [ ] `tcp`: TCP: handshake, secuencia, ventana y cierre (RFC 9293; Kurose lab TCP)
+- [ ] `conversaciones`: seguir una conversación y extraer objetos (captura http)
+- [ ] `captura-grande`: orientarse en una captura grande (Ultimate PCAP, solo datos de la ficha)
+- [ ] Juegos: **¿Qué protocolo es?** (fragmentos de las fichas de captura generadas acá) · **Flags del handshake TCP** (secuencias SYN/ACK/FIN/RST con números al azar)
+- [ ] Lab: capturar y analizar TCP entre namespaces con `nc` y `tcpdump` (sudo); Kurose labs TCP y UDP con sus trazas (enlace). Jeremy: Anki CCNA Day 30; ENCOR 005
+- [ ] Tarea: reconstruir qué pasó en una captura (enlace a una traza de Kurose) y responder con evidencia
+
+### Unidad 8: Monitoreo y detección: NSM y SOC (N2)
+- [ ] `nsm`: NSM y el trabajo del SOC (Security Onion docs)
+- [ ] `zeek`: Zeek y sus logs: conn, dns, http, ssl (Zeek docs, CC BY)
+- [ ] `suricata`: Suricata: reglas y EVE JSON (docs CC BY-NC: solo resumir)
+- [ ] `tls-dns-cifrado`: TLS 1.3, DoT y DoH vistos por el analista (RFC 8446, 7858, 8484; Kurose lab TLS)
+- [ ] `incidentes`: respuesta a incidentes e IDPS (NIST 800-61r3, 800-94)
+- [ ] Juegos: **Triage de alertas** (logs propios estilo Zeek y Suricata generados al azar: falso positivo, escalar o cerrar)
+- [ ] Lab: Zeek sobre una captura (`zeek -r`), sin sudo; Security Onion queda como lectura
+- [ ] Tarea: informe de triage de tres alertas con línea de tiempo
+
+### Unidad 9: BGP y routing de Internet (N3)
+- [ ] `sistemas-autonomos`: sistemas autónomos y routing entre dominios (CNP3 protocols_bgp)
+- [ ] `sesiones-bgp`: sesiones eBGP e iBGP (RFC 4271; captura bgp)
+- [ ] `mejor-ruta`: atributos y selección de la mejor ruta (CNP3 protocols_bgp)
+- [ ] `politicas`: políticas y filtrado de rutas (RFC 7454; CNP3 exercises_routing-policies)
+- [ ] `rpki`: RPKI y validación de origen (RFC 6811)
+- [ ] `flowspec`: FlowSpec para mitigar ataques (Day One, solo resumir)
+- [ ] Juegos: **Mejor ruta BGP** (rutas con atributos al azar; aplicar el orden de decisión)
+- [ ] Lab: `70-labs/bgplab` (MIT) o `bgp-ebgp-basics` con containerlab + FRR (sudo)
+- [ ] Tarea: política de un AS multihomed: qué anunciar, qué aceptar y por dónde salir
+
+### Unidad 10: MPLS, VPN L3 y overlays (N3)
+- [ ] `mpls`: etiquetas, LSP, push, swap y pop (RFC 3031; Day One; captura mpls-basic)
+- [ ] `ldp`: LDP y el plano de control (Day One, solo resumir)
+- [ ] `vrf-lite`: VRF-lite
+- [ ] `l3vpn`: VPN de capa 3 BGP/MPLS (RFC 4364)
+- [ ] `gre`: túneles GRE
+- [ ] `vxlan-evpn`: VXLAN y EVPN (RFC 7348, 7432)
+- [ ] Juegos: **Seguí el paquete por el LSP** (pila de etiquetas salto a salto)
+- [ ] Lab: `netlab-examples/MPLS` y `VRF` (MIT; sudo). Jeremy: CCNA Day 53; Anki ENCOR 038
+- [ ] Tarea: separar dos clientes con el mismo direccionamiento sobre un mismo backbone
+
+### Unidad 11: Diseño: campus, WAN, QoS, Zero Trust (N3)
+- [ ] `campus`: diseño jerárquico de campus: acceso, distribución y núcleo (guía Cisco, solo resumir)
+- [ ] `wlan`: principios de wireless: bandas, canales, RF, seguridad e interferencia (CCNA 1.5)
+- [ ] `qos`: QoS, DiffServ y DSCP (RFC 2474, 2475; SA congestion_qos)
+- [ ] `alta-disponibilidad`: stacking, SSO y redundancia en WAN
+- [ ] `zero-trust`: Zero Trust (NIST 800-207)
+- [ ] Juegos: **Clasificá el tráfico** (aplicación → clase y DSCP) · **Diseño en tres capas** (ubicar equipos y funciones)
+- [ ] Lab: QoS en Packet Tracer; `zero-trust-fundamentals` (containerlab, sudo). Jeremy: CCNA Day 47, 58; Anki ENCOR 008 a 010
+- [ ] Tarea: diseño de un campus de tres edificios con QoS para voz
+
+### Unidad 12: Operación y automatización (N1–N3)
+- [ ] `gestion`: enfoques de gestión: por equipo, nube, controlador, automatización (CCNA 5.3)
+- [ ] `ansible`: Ansible y la colección cisco.ios (docs GPL: solo resumir)
+- [ ] `playbooks`: playbooks propios contra containerlab
+- [ ] `ia-operaciones`: IA en operaciones de red y cómo pedirle cosas (CCNA 5.1, 5.2; sin fuente en la carpeta: solo el tema)
+- [ ] `troubleshooting`: método de troubleshooting y debug (ENCOR 013 como práctica)
+- [ ] Juegos: **Completá el playbook** (módulo, parámetros y estado faltantes)
+- [ ] Lab: Ansible contra los routers FRR de un lab de containerlab (sudo)
+- [ ] Tarea: automatizar el respaldo de configuraciones y un control de cumplimiento
+
+## Fase 14: integradores y desafíos de captura
+- [ ] Integrador N1: red completa en Packet Tracer (unidades 1 a 6). Jeremy: CCNA Mega Lab como práctica extra, solo con enlace
+- [ ] Integrador N2: investigación SOC sobre una captura propia (unidades 7 y 8)
+- [ ] Integrador N3: BGP entre sistemas autónomos con containerlab + FRR (unidades 9 a 11)
+- [ ] Desafíos de captura (una pregunta con respuesta comprobable por captura)
+
+**TODO para el autor: generar las capturas propias.** Ninguno de estos comandos está probado acá (necesitan sudo). Guardar los `.pcap` en el repo solo si son tuyos, en `capturas/`.
+
+Red base para los desafíos (tres namespaces en un bridge):
+```sh
+sudo ip link add br0 type bridge && sudo ip link set br0 up
+for n in a b c; do
+  sudo ip netns add $n
+  sudo ip link add v$n type veth peer name v$n-br
+  sudo ip link set v$n netns $n
+  sudo ip link set v$n-br master br0 up
+  sudo ip -n $n link set v$n up
+done
+sudo ip -n a addr add 10.0.0.1/24 dev va
+sudo ip -n b addr add 10.0.0.2/24 dev vb
+sudo ip -n c addr add 10.0.0.66/24 dev vc
+```
+
+1. `desafio-arp-spoof.pcap` (unidad 2 / N2): c se hace pasar por 10.0.0.1 ante b.
+   ```sh
+   sudo tcpdump -i br0 -w capturas/desafio-arp-spoof.pcap arp or icmp &
+   sudo ip netns exec b ping -c 3 10.0.0.1
+   sudo ip netns exec c arping -U -I vc -s 10.0.0.1 -c 5 10.0.0.1
+   sudo ip netns exec b ping -c 3 10.0.0.1
+   sudo kill %1
+   ```
+   Si `arping` no deja anunciar una IP ajena, alternativa: `scapy` con `sendp(Ether(dst="ff:ff:ff:ff:ff:ff")/ARP(op=2, psrc="10.0.0.1", hwsrc=<MAC de vc>, pdst="10.0.0.2"), iface="vc")` dentro del namespace c.
+2. `desafio-tcp-scan.pcap` (unidad 7 / N2): una conexión normal y un escaneo SYN.
+   ```sh
+   sudo ip netns exec b nc -l -k 8080 &
+   sudo tcpdump -i br0 -w capturas/desafio-tcp-scan.pcap tcp &
+   echo hola | sudo ip netns exec a nc -q 1 10.0.0.2 8080
+   sudo ip netns exec c nmap -sS -p 1-1024 10.0.0.2
+   sudo kill %2 %1
+   ```
+3. `desafio-dhcp.pcap` (unidad 5): un DORA completo.
+   ```sh
+   sudo ip -n a addr flush dev va
+   sudo ip netns exec b dnsmasq --no-daemon --bind-interfaces --interface=vb --dhcp-range=10.0.0.100,10.0.0.150,1h &
+   sudo tcpdump -i br0 -w capturas/desafio-dhcp.pcap port 67 or port 68 &
+   sudo ip netns exec a dhcpcd -4 -1 va
+   sudo kill %2 %1
+   ```
+Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
+
+## Probar en local (necesitan sudo)
+- [ ] Lab ARP entre namespaces (`src/lecciones/arp.js`, campo `lab`)
+- [ ] Lab "Dos LAN y un router con namespaces" (`src/lecciones/banco-de-trabajo.js`) y la captura con tcpdump del paso 4
+- [ ] Lab "Fragmentación entre dos namespaces" (`src/lecciones/cabecera-ipv4.js`): que `ping -M do -s 972` pase y `-s 973` falle con MTU 1000, y lo que muestra tcpdump (flags [+], offset en bytes)
+- [ ] Comandos de los desafíos de captura (arriba)
+- [ ] Lab "OSPF entre tres routers FRR con containerlab" (`src/lecciones/ospfv2.js`): si `frr-ssh:latest` falta y `frrouting/frr:latest` alcanza; el `tcpdump` con `ip netns exec` sobre el contenedor; que r1 vea 10.0.3.0/24 por dos saltos (ECMP); que `ip ospf hello-interval 5` en r2 tire el vecino a los 40 s
+
+## A verificar en Packet Tracer
+- [ ] ARP: comandos de IOS de "Comandos", salida de `show ip arp` de la tarea, configuración de DAI en "Mirada SOC"
+- [ ] cli-ios: modos y prompts, todos los comandos de "Comandos", el lab completo (incluidos `telnet`/`ssh -l` desde la PC y `show ip ssh`) y la pregunta sobre `transport input ssh`
+- [ ] medios: `show interfaces g0/0` (qué contadores muestra)
+- [ ] ipv4-direcciones: `ip address` con máscara en decimal y `show ip interface brief`
+- [ ] subnetting: el lab VLSM completo, `show ip route connected` y el mensaje de IOS al configurar subredes superpuestas
+- [ ] cidr: `show ip route <destino>` y la ruta a `Null0`
+- [ ] icmp: símbolos de `ping` de IOS (`!`, `.`, `U`) y `traceroute`
+- [ ] switch-aprende: `show mac address-table` y el tiempo de envejecimiento por defecto
+- [ ] vlan: VLAN nativa, DTP, VTP y los comandos de acceso y trunk
+- [ ] inter-vlan: router-on-a-stick, SVI con `ip routing` y cuándo una SVI queda arriba
+- [ ] stp: el lab completo; Rapid PVST+ (roles alternativo y backup, estados), extended system ID y prioridades en múltiplos de 4096, PortFast, BPDU guard, root guard, loop guard y `show spanning-tree`
+- [ ] etherchannel: toda la lección (no tiene fuente conceptual): modos LACP/PAgP/on, requisitos, hash y comandos
+- [ ] cdp-lldp: `show cdp neighbors [detail]`, `lldp run` (¿viene apagado?), `no cdp enable`
+- [ ] puertos-acceso: VLAN de voz, PoE (`show power inline`), modos de AP y el formato de las salidas de la tarea
+- [ ] tabla-ruteo: valores de distancia administrativa, formato de `show ip route` y rutas `L`
+- [ ] estaticas: `ip route` e `ipv6 route` (con salto link-local e interfaz), distancias por defecto, estática solo con interfaz (proxy ARP), IP SLA
+- [ ] ospfv2: router ID automático (loopback más alto), costo con referencia de 100 Mbps, `ip ospf network point-to-point`, `passive-interface`, `show ip ospf neighbor` y `interface brief`; vecino trabado en ExStart con MTU distinto
+- [ ] ospfv3: `ipv6 router ospf`, `ipv6 ospf 1 area 0`, router ID obligatorio sin IPv4
+- [ ] fhrp: `standby` y `vrrp` (sintaxis según versión de IOS), `show standby brief`, tracking; formato de las salidas de la tarea
+
+## A verificar sin Packet Tracer (sin fuente en la carpeta)
+- [ ] banco-de-trabajo: sintaxis de `ip netns` / `ip -n` (comprobar con `man ip-netns`)
+- [ ] medios: dúplex desparejo (colisiones tardías y CRC), `ip -s link`, `ethtool`
+- [ ] virtualizacion: hipervisores de tipo 1 y tipo 2
+- [ ] ipv4-direcciones: `ip -4 addr`, `ip route`, `ipconfig`
+- [ ] subnetting: `ipcalc` (la salida cambia según la distribución)
+- [ ] especiales: `ipconfig /all` ("Autoconfiguration IPv4 Address") y el uso de 100.64.0.0/10 para CGNAT (RFC 6598, no está en la carpeta)
+- [ ] cabecera-ipv4: opciones de `ping` (`-s`, `-M do`, Windows `-f -l`), valores iniciales de TTL por sistema y comportamiento del campo de identificación
+- [ ] icmp: opciones de `ping`/`traceroute`/`tracert` y la mirada SOC (barridos, túneles ICMP, redirects)
+- [ ] diag-cliente: tabla de comandos por sistema (Windows, macOS, Linux)
+- [ ] ethernet: `ip link`, `getmac /v`, `tcpdump -e`
+- [ ] switch-aprende: `bridge fdb show`
+- [ ] vlan: ataques de salto de VLAN (DTP y doble etiqueta)
+- [ ] stp: escala de costos de Cisco (4 para 1 Gbps, el que aparece en stp.pcap)
+- [ ] cdp-lldp: funcionamiento general (intervalos, que no se reenvían, que vienen prendidos) y ataques de suplantación
+- [ ] puertos-acceso: riesgos de la VLAN de voz y del IoT
+- [ ] tabla-ruteo y estaticas: `ip route get`, `ip route add ... metric`
+- [ ] dv-ls y ospfv2: inyección de rutas y vecinos falsos
+- [ ] ospfv2: la interpretación del cambio de router ID en ospf.cap
+- [ ] ospfv3: familias de direcciones (IPv4 sobre OSPFv3) y la práctica de no usar IPsec
+- [ ] fhrp: HSRPv2 (224.0.0.102, FF02::66, UDP 2029, MAC 00:00:0c:9f:fX:XX), GLBP y VRRPv2 (la captura es v2 y la RFC de la carpeta es la v3)
+
+## Decisiones y notas
+- Los juegos propuestos se mantienen; en U0 se agregan dos (no estaban en la lista) y U2 queda con tres porque el pedido trae tres.
+- La tarea de cada unidad va en su última lección (lo comprueba un test). La portada "Empezar" apunta a la primera lección del temario, ahora `banco-de-trabajo`.
+- U0 no tiene RFC propia: la sección final se llama "Para leer más"; `virtualizacion` usa la RFC 7348.
+- La contraseña de la sesión Telnet de The Ultimate PCAP se muestra recortada (`L35j…`).
+- Las tareas de la unidad 8 usan logs inventados "estilo Zeek/Suricata": no se copian ejemplos de la documentación de Suricata (CC BY-NC).
+- U1: "Subnetting contrarreloj" pasó a "Subnetting a mano" porque el marco no tiene reloj (la racha hace de presión); si se quiere reloj, agregarlo al marco para todos los juegos. "Armá la cabecera" pasó a "Leé la cabecera": ubicar valores sobre el hex sin arrastrar.
+- U1 tiene dos labs (como U0): Packet Tracer en `subnetting` y namespaces en `cabecera-ipv4`, porque un lab tiene un solo tipo de aviso "a verificar".
+- `subnetting` y `diag-cliente` no tienen RFC en la carpeta: su sección final es "Para leer más". `cidr` no tiene captura (el plan no le asignaba una).
+- Los rangos de cada subred de arp-storm.pcap (lección `subnetting`) salen de tshark agrupando IP buscadas por IP de emisor; los saltos del traceroute de `icmp`, de tshark sobre la traza de Kurose (solo campos, la traza se enlaza).
+- U2: el orden de la unidad es ethernet, switch-aprende, arp, vlan, inter-vlan, stp, etherchannel, cdp-lldp, puertos-acceso. Ninguna lección de U2 tiene RFC: la sección final es "Para leer más" (802.1D, 802.1Q, 802.1AX y 802.1AB son de la IEEE y no están en la carpeta).
+- U2: etherchannel, puertos-acceso y la parte Cisco de vlan, stp y cdp-lldp no tienen fuente conceptual en la carpeta (solo el temario CCNA): van con aviso "a verificar" general. Si se suma una fuente (por ejemplo, un libro abierto de switching), revisar esas lecciones primero.
+- U3: el orden de la unidad es tabla-ruteo, estaticas, dv-ls, ospfv2, ospfv3, fhrp. Captura de ospfv2: ospf.cap. Capturas de ospfv3 y fhrp: The Ultimate PCAP (Weber), que trae OSPFv3, HSRPv1 y v2, VRRPv2 y GLBP; se descomprime en el scratchpad para analizarla, nunca dentro del repo.
+- U3: datos de captura verificados con tshark: en ospf.cap, router ID .3 en la IP .2, DR/BDR por IP y vecinos por router ID, LS Update a 224.0.0.6 desde el no-DR y seis externos tipo 2; en Ultimate, cambio de activo HSRP a los 10 s del último Hello (holdtime) y de master VRRP a los 3,61 s (3 × 1 + 156/256), y el router OSPFv3 172.16.1.6 con hop limit 64.
+- U3: el juego "Camino OSPF por costo" quedó en `dv-ls` (donde se explica Dijkstra) y no en `ospfv2`, que ya tiene el lab. La distancia administrativa no tiene fuente (RFC 1812 la deja en "Vendor Policy"): por eso el juego de longest prefix match no la usa.
+- U2: los datos de captura salen de tshark sobre stp.pcap, vlan.cap.gz, cdp.pcap y lldp.minimal.pcap (conteos por VLAN, router .254 en nueve VLAN, ping entre VLAN 6 y 32 con TTL 63 y vuelta asimétrica, BPDU con 0x8064, TLV de LLDP duplicados).
+- Juegos de opción múltiple o de texto con el mismo marco; si un juego necesita arrastrar y soltar, agregarlo al marco con alternativa por teclado.

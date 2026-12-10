@@ -1,0 +1,202 @@
+// Tests del motor: progreso, regla de recepción ARP (RFC 826) y rondas del juego. Correr con: npm test
+import { lpm, dijkstra, camino, lpmJuego, ospfJuego } from '../src/juegos/ruteo.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { puntaje, resumen, APROBAR, guardarPuntaje, completada, guardarRacha, mejorRacha } from '../src/estudio/progreso.js';
+import { procesar, generar, MI_IP } from '../src/juegos/arp-falso.js';
+import { LECCIONES, UNIDADES } from '../src/temario.js';
+import { JUEGOS } from '../src/juegos/indice.js';
+
+test('puntaje y resumen de progreso', () => {
+  assert.equal(puntaje(5, 8), 63);
+  assert.equal(puntaje(0, 0), 0);
+  assert.deepEqual(resumen(['a', 'b', 'c', 'd'], { a: APROBAR, b: APROBAR - 1, c: 100 }), { hechas: 2, total: 4, pct: 50 });
+  assert.deepEqual(resumen([], {}), { hechas: 0, total: 0, pct: 0 });
+});
+
+test('el puntaje guardado solo mejora y la racha solo sube', () => {
+  guardarPuntaje('t1', 80); guardarPuntaje('t1', 40);
+  assert.ok(completada('t1'));
+  assert.equal(guardarRacha('j', 'facil', 3), true);
+  assert.equal(guardarRacha('j', 'facil', 2), false);
+  assert.equal(mejorRacha('j', 'facil'), 3);
+});
+
+test('regla de recepción de la RFC 826', () => {
+  const t0 = { '10.0.0.1': 'gw' };
+  // desconocido, no es para mí: nada
+  assert.deepEqual(procesar(t0, { op: 1, sha: 'x', spa: '10.0.0.5', tpa: '10.0.0.9' }).tabla, t0);
+  // desconocido, para mí: agrega
+  assert.equal(procesar(t0, { op: 1, sha: 'x', spa: '10.0.0.5', tpa: MI_IP }).tabla['10.0.0.5'], 'x');
+  // conocido, aunque no sea para mí y sea respuesta: actualiza (lo que aprovecha el envenenamiento)
+  assert.equal(procesar(t0, { op: 2, sha: 'malo', spa: '10.0.0.1', tpa: '10.0.0.30' }).tabla['10.0.0.1'], 'malo');
+  // no modifica la tabla de entrada
+  assert.equal(t0['10.0.0.1'], 'gw');
+});
+
+test('rondas del juego ARP: opciones válidas y respuesta coherente', () => {
+  for (const nivel of ['facil', 'medio', 'dificil']) {
+    for (let i = 0; i < 300; i++) {
+      const r = generar(nivel);
+      assert.ok(r.opciones.length >= 3, 'al menos 3 opciones');
+      assert.equal(new Set(r.opciones).size, r.opciones.length, 'sin opciones repetidas');
+      assert.ok(r.correcta >= 0 && r.correcta < r.opciones.length);
+      assert.match(r.html, /RFC 826/);
+    }
+  }
+});
+
+test('temario: 13 unidades, lecciones completas y juegos registrados', () => {
+  assert.equal(UNIDADES.length, 13);
+  for (const l of LECCIONES) {
+    assert.ok(UNIDADES.some((u) => u.n === l.unidad), `${l.id}: unidad`);
+    assert.ok(l.quiz.length >= 5 && l.quiz.length <= 8, `${l.id}: 5 a 8 preguntas`);
+    for (const q of l.quiz) assert.ok(q.a >= 0 && q.a < q.o.length && q.e, `${l.id}: ${q.q}`);
+    for (const j of l.juegos || []) assert.ok(JUEGOS[j], `${l.id}: juego ${j}`);
+    if (l.lab) assert.ok(l.body.includes('<!--lab-->'), `${l.id}: marcador de lab`);
+    if (l.juegos?.length) assert.ok(l.body.includes('<!--juegos-->'), `${l.id}: marcador de juegos`);
+  }
+});
+
+import { latencia, formato, generar as generarLatencia } from '../src/juegos/latencia.js';
+import { generar as generarEncapsula, PILAS, VXLAN } from '../src/juegos/encapsula.js';
+
+test('latencia: ejemplos de Systems Approach §1.5.1', () => {
+  assert.equal(latencia({ bytes: 25e6, bps: 10e6 }), 20);                 // imagen de 25 MB a 10 Mbps
+  assert.ok(Math.abs(latencia({ bytes: 1, bps: 1e6 }) - 8e-6) < 1e-12);   // 1 byte a 1 Mbps: 8 µs
+  assert.ok(Math.abs(latencia({ distancia: 1200e3, medio: 'fibra', bytes: 0, bps: 1 }) - 6e-3) < 1e-12);
+  assert.equal(formato(120e-6), '120 µs');
+  assert.equal(formato(400), '400 s');
+});
+
+test('rondas de los juegos de la unidad 0', () => {
+  for (const [gen, nombre] of [[generarLatencia, 'latencia'], [generarEncapsula, 'encapsula']]) {
+    for (const nivel of ['facil', 'medio', 'dificil']) {
+      for (let i = 0; i < 300; i++) {
+        const r = gen(nivel);
+        assert.ok(r.opciones.length >= 3, `${nombre} ${nivel}: al menos 3 opciones`);
+        assert.equal(new Set(r.opciones).size, r.opciones.length, `${nombre} ${nivel}: sin repetidas`);
+        assert.ok(r.correcta >= 0, `${nombre} ${nivel}: la correcta está entre las opciones`);
+      }
+    }
+  }
+  // En medio, la opción correcta es el orden real de alguna pila
+  const ordenes = [...PILAS, VXLAN].map((p) => p.capas.join(' → '));
+  for (let i = 0; i < 100; i++) { const r = generarEncapsula('medio'); assert.ok(ordenes.includes(r.opciones[r.correcta])); }
+});
+
+test('la tarea de cada unidad está en su última lección', () => {
+  for (const u of UNIDADES) {
+    const ls = LECCIONES.filter((l) => l.unidad === u.n);
+    ls.slice(0, -1).filter((l) => l.tarea).forEach((l) => assert.fail(`${l.id}: la tarea va en la última lección de la unidad`));
+  }
+});
+
+import { subred, aEntero, aTexto } from '../src/juegos/ipv4.js';
+import { generar as generarSubnetting } from '../src/juegos/subnetting.js';
+import { armar, leer, checksum, generar as generarCabecera } from '../src/juegos/cabecera.js';
+
+test('subred: ejemplos de Systems Approach §3.3.5 y bordes', () => {
+  assert.equal(subred('128.96.34.15', 25).red, '128.96.34.0');
+  assert.equal(subred('128.96.34.139', 25).red, '128.96.34.128');
+  assert.equal(subred('128.96.34.15', 25).mascara, '255.255.255.128');
+  assert.deepEqual(subred('172.16.77.200', 20), { red: '172.16.64.0', broadcast: '172.16.79.255', mascara: '255.255.240.0', primero: '172.16.64.1', ultimo: '172.16.79.254', hosts: 4094 });
+  assert.equal(subred('10.9.8.7', 8).broadcast, '10.255.255.255');
+  assert.equal(subred('192.168.1.6', 30).hosts, 2);
+  assert.equal(aTexto(aEntero('255.0.128.1')), '255.0.128.1');
+});
+
+test('cabecera IPv4: checksum de los fragmentos de ipv4frags.pcap', () => {
+  const base = { largo: 996, id: 0xb5d0, mf: 1, ttl: 64, proto: 1, origen: '2.1.1.2', destino: '2.1.1.1' };
+  const b1 = armar(base);
+  assert.equal(leer(b1).checksum, 0x9b44);
+  assert.equal(checksum(b1), 0, 'una cabecera correcta suma cero');
+  const h2 = leer(armar({ ...base, largo: 452, mf: 0, offset: 122 }));
+  assert.equal(h2.checksum, 0xbcea);
+  assert.equal(h2.offset * 8, 976);
+});
+
+test('rondas de los juegos de la unidad 1', () => {
+  for (const nivel of ['facil', 'medio', 'dificil']) {
+    for (let i = 0; i < 300; i++) {
+      const s = generarSubnetting(nivel);
+      assert.ok(s.validar(s.respuesta), `subnetting ${nivel}: acepta su propia respuesta`);
+      assert.ok(!s.validar('0.0.0.0/0'), `subnetting ${nivel}: rechaza basura`);
+      const r = generarCabecera(nivel);
+      assert.ok(r.opciones.length >= 3, `cabecera ${nivel}: al menos 3 opciones`);
+      assert.equal(new Set(r.opciones).size, r.opciones.length, `cabecera ${nivel}: sin repetidas`);
+      assert.ok(r.correcta >= 0, `cabecera ${nivel}: la correcta está`);
+    }
+  }
+});
+
+import { procesar as procesarSwitch, BROADCAST, generar as generarSwitch } from '../src/juegos/switch.js';
+import { calcular, generar as generarStp } from '../src/juegos/stp.js';
+
+test('switch: aprende el origen, reenvía al conocido e inunda dentro de la VLAN', () => {
+  const puertos = { 1: 10, 2: 10, 3: 10, 4: 20 };
+  let r = procesarSwitch({}, { src: 'A', dst: 'B', puerto: 1 }, puertos);
+  assert.deepEqual(r.salida, [2, 3], 'B desconocido: inunda la VLAN 10 menos el puerto de entrada');
+  r = procesarSwitch(r.tabla, { src: 'B', dst: 'A', puerto: 2 }, puertos);
+  assert.deepEqual(r.salida, [1], 'A ya se aprendió en el 1');
+  assert.deepEqual(procesarSwitch(r.tabla, { src: 'A', dst: BROADCAST, puerto: 1 }, puertos).salida, [2, 3]);
+  assert.deepEqual(procesarSwitch(r.tabla, { src: 'D', dst: 'A', puerto: 4 }, puertos).salida, [], 'A no está en la tabla de la VLAN 20 y no hay otros puertos');
+});
+
+test('STP: el ejemplo de CNP3 (Switch1, Switch4, Switch9)', () => {
+  const sws = { S1: { prio: 1, mac: '00:00:00:00:00:01' }, S4: { prio: 4, mac: '00:00:00:00:00:04' }, S9: { prio: 9, mac: '00:00:00:00:00:09' } };
+  const { raiz, costo, rol } = calcular(sws, [['S1', 'S4', 3], ['S1', 'S9', 1], ['S9', 'S4', 1]]);
+  assert.equal(raiz, 'S1');
+  assert.equal(costo.S4, 2);
+  assert.equal(rol['S4>S9'], 'raiz', 'S4 llega más barato por S9');
+  assert.equal(rol['S4>S1'], 'bloqueado', 'el BPDU de S1 en ese enlace es mejor');
+  assert.equal(rol['S1>S4'], 'designado');
+  assert.equal(Object.values(rol).filter((x) => x === 'bloqueado').length, 1);
+  // Empate de prioridad: decide la MAC
+  assert.equal(calcular({ A: { prio: 32768, mac: '00:00:00:00:00:0b' }, B: { prio: 32768, mac: '00:00:00:00:00:0a' } }, []).raiz, 'B');
+});
+
+test('rondas de los juegos de la unidad 2', () => {
+  for (const [gen, nombre] of [[generarSwitch, 'switch'], [generarStp, 'stp']]) {
+    for (const nivel of ['facil', 'medio', 'dificil']) {
+      for (let i = 0; i < 300; i++) {
+        const r = gen(nivel);
+        assert.ok(r.opciones.length >= 3, `${nombre} ${nivel}: al menos 3 opciones`);
+        assert.equal(new Set(r.opciones).size, r.opciones.length, `${nombre} ${nivel}: sin repetidas`);
+        assert.ok(r.correcta >= 0, `${nombre} ${nivel}: la correcta está`);
+      }
+    }
+  }
+});
+
+test('longest prefix match: el ejemplo de RFC 1812 §5.2.4.3', () => {
+  const t = [{ red: '10.144.2.0', p: 24, salto: 'a' }, { red: '10.144.0.0', p: 16, salto: 'b' }, { red: '10.0.0.0', p: 8, salto: 'c' }, { red: '0.0.0.0', p: 0, salto: 'd' }];
+  assert.equal(lpm(t, '10.144.2.5').salto, 'a');
+  assert.equal(lpm(t, '10.144.3.5').salto, 'b');
+  assert.equal(lpm(t, '10.200.0.1').salto, 'c');
+  assert.equal(lpm(t, '8.8.8.8').salto, 'd');
+  assert.equal(lpm(t.slice(0, 3), '8.8.8.8'), null);
+});
+
+test('Dijkstra: gana el costo, no los saltos', () => {
+  const { dist, prev } = dijkstra(['R1', 'R2', 'R3', 'R4'], [['R1', 'R2', 10], ['R1', 'R3', 1], ['R3', 'R4', 1], ['R4', 'R2', 1]], 'R1');
+  assert.equal(dist.R2, 3);
+  assert.deepEqual(camino(prev, 'R1', 'R2'), ['R1', 'R3', 'R4', 'R2']);
+});
+
+test('rondas de los juegos de la unidad 3', () => {
+  for (const j of [lpmJuego, ospfJuego]) {
+    for (const { id: nivel } of j.niveles) {
+      for (let i = 0; i < 300; i++) {
+        const r = j.generar(nivel);
+        if (r.opciones) {
+          assert.ok(r.opciones.length >= 2, `${j.id} ${nivel}: al menos 2 opciones`);
+          assert.equal(new Set(r.opciones).size, r.opciones.length, `${j.id} ${nivel}: sin repetidas`);
+          assert.ok(r.correcta >= 0, `${j.id} ${nivel}: la correcta está`);
+        } else {
+          assert.ok(r.validar(r.respuesta), `${j.id} ${nivel}: la respuesta valida`);
+        }
+      }
+    }
+  }
+});
