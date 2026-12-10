@@ -46,7 +46,7 @@ Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda e
 - [x] **Fase 5**: unidad 4 (6 lecciones, 2 juegos, 1 lab en Packet Tracer, tarea de unidad; 20 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 6**: unidad 5 (7 lecciones, 2 juegos, 2 labs, tarea de unidad; 23 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 7**: unidad 6 (5 lecciones, 1 juego, 2 labs, tarea de unidad; 25 tests; Firefox headless en escritorio y 390 px)
-- [ ] **Fase 8**: unidad 7
+- [x] **Fase 8**: unidad 7 (5 lecciones, 2 juegos, 1 lab con namespaces, tarea de unidad; 28 tests; Firefox headless en escritorio y 390 px)
 - [ ] **Fase 9**: unidad 8
 - [ ] **Fase 10**: unidad 9
 - [ ] **Fase 11**: unidad 10
@@ -139,14 +139,14 @@ Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea
 - [x] Tarea (en `ipsec`): "La política de tres zonas": matriz de zonas, cuatro ACL con nombre justificando el orden, y los errores de las ACL del pasante (permit any arriba, sentido out, VPN sin ESP ni 4500, sin respuestas)
 
 ### Unidad 7: Captura y análisis de tráfico (N1–N2)
-- [ ] `wireshark`: captura, filtros de captura y de visualización (Wireshark User's Guide)
-- [ ] `udp`: UDP (RFC 768; Kurose lab UDP)
-- [ ] `tcp`: TCP: handshake, secuencia, ventana y cierre (RFC 9293; Kurose lab TCP)
-- [ ] `conversaciones`: seguir una conversación y extraer objetos (captura http)
-- [ ] `captura-grande`: orientarse en una captura grande (Ultimate PCAP, solo datos de la ficha)
-- [ ] Juegos: **¿Qué protocolo es?** (fragmentos de las fichas de captura generadas acá) · **Flags del handshake TCP** (secuencias SYN/ACK/FIN/RST con números al azar)
-- [ ] Lab: capturar y analizar TCP entre namespaces con `nc` y `tcpdump` (sudo); Kurose labs TCP y UDP con sus trazas (enlace). Jeremy: Anki CCNA Day 30; ENCOR 005
-- [ ] Tarea: reconstruir qué pasó en una captura (enlace a una traza de Kurose) y responder con evidencia
+- [x] `wireshark`: captura, filtros de captura y de visualización (Wireshark User's Guide; captura: http.cap)
+- [x] `udp`: UDP (RFC 768, RFC 1122 §4.1.3; captura: DNS de http.cap y traceroute por UDP de The Ultimate PCAP)
+- [x] `tcp`: TCP: handshake, secuencia, ventana y cierre (RFC 9293; captura: traza TCP de Kurose y cierres de 200722_tcp_anon)
+- [x] `conversaciones`: seguir una conversación y extraer objetos (WSUG; captura: http.cap y 200722_tcp_anon)
+- [x] `captura-grande`: orientarse en una captura grande (Ultimate PCAP, solo datos de la ficha). Cierra la unidad
+- [x] Juegos: **¿Qué protocolo es?** (`que-protocolo`, en `wireshark`: 24 paquetes reales de las fichas, con Info, solo cabeceras y trampas) · **Flags del handshake TCP** (`tcp-flags`, en `tcp`: flags del próximo segmento, seq y ack absolutos, RST a puerto cerrado; el modelo se comprueba contra las trazas)
+- [x] Lab: una conexión TCP entre namespaces con `nc` y `tcpdump`: handshake, datos, cierre, puerto cerrado y filtrado (en `tcp`, sudo); enlace a los labs TCP y UDP de Kurose. Jeremy: CCNA Day 30 (flashcards) y ENCOR 005
+- [x] Tarea (en `captura-grande`): "¿Qué hizo el usuario en estos cuatro segundos?" sobre http-wireshark-trace4-1 (Kurose, enlazada): página y PNG por HTTP, imagen redirigida a HTTPS, OCSP, conexión sin usar y ruido de fondo; evidencia contra inferencia
 
 ### Unidad 8: Monitoreo y detección: NSM y SOC (N2)
 - [ ] `nsm`: NSM y el trabajo del SOC (Security Onion docs)
@@ -258,6 +258,7 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] Lab "Un servidor DHCP y DNS con dnsmasq entre namespaces" (`src/lecciones/dhcp.js`): que `/etc/netns/cli/resolv.conf` evite pisar el DNS del equipo; las opciones de `dnsmasq` (lease de 2 min como mínimo, `--local=/lab/`, `--address`); `dhcpcd -4 -B -C resolv.conf` y `dhclient -4 -d -v` dentro del namespace; que la renovación salga en unicast a los 60 s; NXDOMAIN para `nada.lab`
 - [ ] Lab "OSPF entre tres routers FRR con containerlab" (`src/lecciones/ospfv2.js`): si `frr-ssh:latest` falta y `frrouting/frr:latest` alcanza; el `tcpdump` con `ip netns exec` sobre el contenedor; que r1 vea 10.0.3.0/24 por dos saltos (ECMP); que `ip ospf hello-interval 5` en r2 tire el vecino a los 40 s
 - [ ] Lab "Un firewall con estado en VyOS con containerlab" (`src/lecciones/firewall.js`): que `br_netfilter` haga falta; nombres de los contenedores; que la configuración tenga el conjunto `WAN-LAN` con drop por defecto y reglas 10 y 20; la sintaxis `set firewall ipv4 name ... rule 30` de la versión de VyOS de la imagen (el README usa `show firewall zone-policy`, de versiones viejas); que `nc` de busybox escuche con `-l -p 8080`; `show configuration commands | match firewall` y `show firewall`
+- [ ] Lab "Una conexión TCP entre dos namespaces" (`src/lecciones/tcp.js`): `nc -l -p 8080` contra `nc -l 8080` (OpenBSD); qué segmentos muestra `tcpdump -n -S`; si el servidor cierra solo con Ctrl+D del cliente; estados en `ss -tan`; RST con seq 0 y ack = ISN + 1; que `iptables` funcione dentro del namespace (o usar `nft`) y los reintentos del SYN (1, 2, 4 s)
 
 ## A verificar en Packet Tracer
 - [ ] ARP: comandos de IOS de "Comandos", salida de `show ip arp` de la tarea, configuración de DAI en "Mirada SOC"
@@ -334,6 +335,11 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] seguridad-l2: inundación de MAC; mensajes de syslog de port security y DHCP snooping
 - [ ] aaa: puerto 1813 de accounting (RFC 2866), 802.1X / Wi-Fi / VPN como usos de RADIUS, prácticas de "Mirada SOC"
 - [ ] ipsec: VPN SSL/TLS de acceso remoto; `swanctl`, `tcpdump` con `ip proto 50`; prácticas de "Mirada SOC"
+- [ ] wireshark: puertos espejo (SPAN) y taps; opciones de `tshark` (-D, -i, -f, -w, -r, -Y, -T fields) y de `tcpdump`; permisos de captura
+- [ ] udp: `nc -u`, `ss -uln`, `netstat -an -p udp`, `traceroute` (sondas UDP, rango de puertos); amplificación y escaneos de UDP
+- [ ] tcp: `ss -tan`/`-tlnp`, `tcpdump -S`, `tshark -z conv,tcp`; window scale (RFC 7323); firmas de escaneo, inundación de SYN, TTL de un RST
+- [ ] conversaciones: `tshark -z follow`, `-z endpoints`, `--export-objects`, `sha256sum`
+- [ ] captura-grande: `capinfos`, `editcap -A/-B`, `mergecap`, `tshark -z io,phs` e `io,stat`; prácticas de "Mirada SOC" (hipótesis, cadena de custodia)
 
 ## Decisiones y notas
 - Los juegos propuestos se mantienen; en U0 se agregan dos (no estaban en la lista) y U2 queda con tres porque el pedido trae tres.
@@ -365,3 +371,7 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - U6: datos de captura con tshark sobre The Ultimate PCAP: NetScreen 11831 (Permit, sent=136 rcvd=0, AGE OUT); ACL vty-access 5239; DORA por relay con NAK 49164–49179; RADIUS 36871–36876 (bob en claro, contraseña oculta, NAS-IP 127.0.0.1; también por IPv6 en 36865); TACACS+ 36799–36860 (tres autenticaciones START/REPLY/CONTINUE/REPLY en conexiones separadas, autorización, dos accounting, flags 0x00); IKEv2 6596–6606 (INIT sin respuesta 32 s antes, SPI 0x3d713155 y 0xf918698d); NAT-T 47142–47148 (100.93.7.250, pasa a 4500 desde IKE_AUTH).
 - U6: RFC 2131 §7 sí trae el servidor DHCP falso y el agotamiento del pool: se corrigió el aviso "sin fuente" de `dhcp` (U5).
 - NIST 800-41r1 escribe "ICMP code 3" y "code 8" donde son tipos: la lección `firewall` lo aclara.
+- U7: el orden es wireshark, udp, tcp, conversaciones, captura-grande. La tarea va en `captura-grande` y usa la traza http-wireshark-trace4-1 de Kurose (enlace al zip; no se redistribuye), no The Ultimate PCAP, porque una tarea de "qué pasó" necesita un tiempo continuo y la Ultimate es una unión de capturas.
+- U7: un solo lab (namespaces en `tcp`); `wireshark` y `conversaciones` usan capturas ya hechas y comandos de tshark en lugar de lab propio.
+- U7: datos con tshark: http.cap (DNS 13/17 con UDP 55 y 154; dos conexiones, la segunda sin handshake; objetos 27 y 38; retransmisión espuria 36 y ACK duplicado 37; Keep-Alive timeout=15 y cierre a medias 40–43); 200722_tcp_anon (hello, RFC 2549 de 9519 bytes y "b", "y", "e"; cierres de 3 y 4 segmentos); tcp-wireshark-trace1-1 (ISN 4236649187 y 1068969752, MSS 1460, WS 64/128, ventana 2058 × 64, sin retransmisiones); Ultimate 35615–35641 (traceroute UDP, TTL 12, Port Unreachable); http-wireshark-trace4-1 para la tarea. `captura-grande` usa solo la ficha de la Ultimate.
+- U7: el juego "¿Qué protocolo es?" usa 24 líneas de las fichas (wiki de Wireshark y trazas de Kurose) verificadas con tshark; el de TCP se comprueba en los tests contra la traza de Kurose y 200722_tcp_anon.

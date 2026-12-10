@@ -316,3 +316,34 @@ test('rondas del juego de la unidad 6', () => {
   }
   assert.deepEqual([...vistas].sort(), ['implicito', 'linea'], 'salen las dos clases de respuesta');
 });
+
+import { conexion, rstCerrado, PAQUETES, protocoloJuego, tcpJuego } from '../src/juegos/trafico.js';
+
+test('TCP: el modelo coincide con la traza de Kurose y con 200722_tcp_anon', () => {
+  // tcp-wireshark-trace1-1: ISN 4236649187 y 1068969752; el primer segmento de datos lleva 1448 bytes
+  const k = conexion({ isnC: 4236649187, isnS: 1068969752, datos: [{ de: 'c', len: 1448 }] });
+  assert.deepEqual(k.slice(0, 4).map((s) => [s.flags.join(','), s.seq, s.ack]), [
+    ['SYN', 4236649187, null], ['SYN,ACK', 1068969752, 4236649188], ['ACK', 4236649188, 1068969753], ['PSH,ACK', 4236649188, 1068969753]]);
+  assert.equal(k[4].ack, 4236649188 + 1448);
+  // 200722_tcp_anon, segunda conexión (relativos): el cliente manda 9519 bytes, el servidor 6 y cierra primero (paquetes 32 a 35)
+  const a = conexion({ isnC: 0, isnS: 0, datos: [{ de: 'c', len: 9519 }, { de: 's', len: 6 }], cierra: 's' });
+  assert.deepEqual(a.slice(-4).map((s) => [s.de, s.flags.join(','), s.seq, s.ack]), [
+    ['s', 'FIN,ACK', 7, 9520], ['c', 'ACK', 9520, 8], ['c', 'FIN,ACK', 9520, 8], ['s', 'ACK', 8, 9521]]);
+  // los números dan la vuelta en 2^32
+  assert.equal(conexion({ isnC: 2 ** 32 - 1, isnS: 5 })[1].ack, 0);
+});
+
+test('TCP: RST a un puerto cerrado (RFC 9293 §3.5.2)', () => {
+  assert.deepEqual(rstCerrado({ flags: ['SYN'], seq: 1000, ack: null, len: 0 }), { flags: ['RST', 'ACK'], seq: 0, ack: 1001, len: 0 });
+  assert.deepEqual(rstCerrado({ flags: ['ACK'], seq: 50, ack: 777, len: 0 }), { flags: ['RST'], seq: 777, ack: null, len: 0 });
+});
+
+test('rondas de los juegos de la unidad 7', () => {
+  for (const nivel of ['facil', 'medio', 'dificil']) assert.ok(PAQUETES.filter((p) => p.nivel === nivel).length >= 6);
+  for (const j of [protocoloJuego, tcpJuego]) for (const { id } of j.niveles) for (let i = 0; i < 300; i++) {
+    const r = j.generar(id);
+    assert.ok(r.html && r.explicacion);
+    if (r.opciones) { assert.ok(r.correcta >= 0 && r.correcta < r.opciones.length, `${j.id} ${id}: ${r.html}`); assert.equal(new Set(r.opciones).size, r.opciones.length); }
+    else assert.ok(r.validar(r.respuesta) && !r.validar('x'));
+  }
+});
