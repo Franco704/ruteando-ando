@@ -27,6 +27,12 @@ import { dvLs } from './lecciones/dv-ls.js';
 import { ospfv2 } from './lecciones/ospfv2.js';
 import { ospfv3 } from './lecciones/ospfv3.js';
 import { fhrp } from './lecciones/fhrp.js';
+import { ipv6Direcciones } from './lecciones/ipv6-direcciones.js';
+import { ipv6Tipos } from './lecciones/ipv6-tipos.js';
+import { cabeceraIpv6 } from './lecciones/cabecera-ipv6.js';
+import { icmpv6Ndp } from './lecciones/icmpv6-ndp.js';
+import { slaacDhcpv6 } from './lecciones/slaac-dhcpv6.js';
+import { ipv6Seguridad } from './lecciones/ipv6-seguridad.js';
 
 export const UNIDADES = [
   { n: 0, nivel: 'N1', u: 'p1', title: 'Entorno y capa física', blurb: 'banco de trabajo, capas, medios, virtualización y la CLI de IOS' },
@@ -48,6 +54,7 @@ export const UNIDADES = [
 export const LECCIONES = [bancoDeTrabajo, capas, medios, virtualizacion, cliIos,
   ipv4Direcciones, subnetting, cidr, especiales, cabeceraIpv4, icmp, diagCliente,
   ethernet, switchAprende, arp, vlan, interVlan, stp, etherchannel, cdpLldp, puertosAcceso,
-  tablaRuteo, estaticas, dvLs, ospfv2, ospfv3, fhrp];
+  tablaRuteo, estaticas, dvLs, ospfv2, ospfv3, fhrp,
+  ipv6Direcciones, ipv6Tipos, cabeceraIpv6, icmpv6Ndp, slaacDhcpv6, ipv6Seguridad];
 export const unidad = (n) => UNIDADES.find((x) => x.n === n);
 export const leccionesDe = (n) => LECCIONES.filter((l) => l.unidad === n);

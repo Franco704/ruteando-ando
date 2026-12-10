@@ -7,5 +7,6 @@ import { cabeceraJuego } from './cabecera.js';
 import { switchJuego } from './switch.js';
 import { stpJuego } from './stp.js';
 import { lpmJuego, ospfJuego } from './ruteo.js';
+import { notacionJuego, euiJuego } from './ipv6.js';
 
-export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego].map((j) => [j.id, j]));
+export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego, notacionJuego, euiJuego].map((j) => [j.id, j]));

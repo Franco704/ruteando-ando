@@ -1,4 +1,5 @@
 // Tests del motor: progreso, regla de recepción ARP (RFC 826) y rondas del juego. Correr con: npm test
+import { expandir, abreviar, completa, eui64, notacionJuego, euiJuego } from '../src/juegos/ipv6.js';
 import { lpm, dijkstra, camino, lpmJuego, ospfJuego } from '../src/juegos/ruteo.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -196,6 +197,38 @@ test('rondas de los juegos de la unidad 3', () => {
         } else {
           assert.ok(r.validar(r.respuesta), `${j.id} ${nivel}: la respuesta valida`);
         }
+      }
+    }
+  }
+});
+
+test('IPv6: los ejemplos de notación de RFC 4291 §2.2', () => {
+  const casos = [['2001:DB8:0:0:8:800:200C:417A', '2001:db8::8:800:200c:417a'], ['FF01:0:0:0:0:0:0:101', 'ff01::101'], ['0:0:0:0:0:0:0:1', '::1'], ['0:0:0:0:0:0:0:0', '::']];
+  for (const [larga, corta] of casos) {
+    assert.equal(abreviar(expandir(larga)), corta);
+    assert.deepEqual(expandir(corta), expandir(larga));
+  }
+  assert.equal(completa(expandir('2001:db8::1')), '2001:0db8:0000:0000:0000:0000:0000:0001');
+  assert.equal(abreviar(expandir('2001:0:0:1:0:0:0:1')), '2001:0:0:1::1', 'la racha más larga');
+  assert.equal(abreviar(expandir('2001:db8:0:0:1:0:0:1')), '2001:db8::1:0:0:1', 'empate: la primera');
+  for (const malo of ['1::2::3', '1:2:3:4:5:6:7', '12345::', 'g::1', '1:2:3:4:5:6:7:8:9', '1:2:3:4::5:6:7:8']) assert.equal(expandir(malo), null, malo);
+});
+
+test('IPv6: EUI-64 con direcciones de v6.pcap', () => {
+  const id = (mac) => abreviar([0xfe80, 0, 0, 0, ...eui64(mac)]);
+  assert.equal(id('00:00:86:05:80:da'), 'fe80::200:86ff:fe05:80da');
+  assert.equal(id('00:60:97:07:69:ea'), 'fe80::260:97ff:fe07:69ea');
+  assert.equal(id('00:c0:df:47:03:3e'), 'fe80::2c0:dfff:fe47:33e');
+  assert.equal(id('50:54:00:da:48:bf'), 'fe80::5254:ff:feda:48bf', '0x50 tiene el bit U/L en 0: se prende y queda 0x52');
+});
+
+test('rondas de los juegos de la unidad 4', () => {
+  for (const j of [notacionJuego, euiJuego]) {
+    for (const { id: nivel } of j.niveles) {
+      for (let i = 0; i < 300; i++) {
+        const r = j.generar(nivel);
+        assert.ok(r.validar(r.respuesta), `${j.id} ${nivel}: la respuesta valida (${r.respuesta})`);
+        assert.ok(!r.validar('2001:db8::dead:beef:1'), `${j.id} ${nivel}: no acepta cualquier cosa`);
       }
     }
   }

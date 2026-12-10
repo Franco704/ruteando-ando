@@ -43,7 +43,7 @@ Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda e
 - [x] **Fase 2**: unidad 1 (7 lecciones, 2 juegos, 2 labs, tarea; 11 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 3**: unidad 2 (8 lecciones nuevas + ARP, 2 juegos nuevos, 1 lab nuevo, tarea de unidad; 14 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 4**: unidad 3 (6 lecciones, 2 juegos, 1 lab con containerlab, tarea de unidad; 17 tests; Firefox headless en escritorio y 390 px)
-- [ ] **Fase 5**: unidad 4
+- [x] **Fase 5**: unidad 4 (6 lecciones, 2 juegos, 1 lab en Packet Tracer, tarea de unidad; 20 tests; Firefox headless en escritorio y 390 px)
 - [ ] **Fase 6**: unidad 5
 - [ ] **Fase 7**: unidad 6
 - [ ] **Fase 8**: unidad 7
@@ -106,15 +106,15 @@ Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea
 - [x] Tarea (en `fhrp`): "La factura del 4G y el router que no tiene vecinos": flotante con distancia 100 contra OSPF, Hello 30/120 contra 10/40 y HSRP sin tracking
 
 ### Unidad 4: IPv6 (N1–N3)
-- [ ] `ipv6-direcciones`: notación, abreviado y prefijos (CCNA 1.4; RFC 4291)
-- [ ] `ipv6-tipos`: tipos de direcciones y EUI-64 modificado (RFC 4291)
-- [ ] `cabecera-ipv6`: cabecera y extensiones (RFC 8200)
-- [ ] `icmpv6-ndp`: ICMPv6 y Neighbor Discovery: el ARP de IPv6 (RFC 4443, 4861; captura v6)
-- [ ] `slaac-dhcpv6`: SLAAC y DHCPv6 (RFC 4862, 8415)
-- [ ] `ipv6-seguridad`: rutas estáticas IPv6 y RA guard (CCNA 4.7.d)
-- [ ] Juegos: **Abreviar y expandir IPv6** (direcciones al azar, ida y vuelta) · **Generá la dirección EUI-64** (desde una MAC al azar)
-- [ ] Lab: IPv6 dual stack entre namespaces con SLAAC (sudo) o en Packet Tracer. Jeremy: CCNA Day 31 a 33
-- [ ] Tarea: migrar una LAN a dual stack con un plan de prefijos /64
+- [x] `ipv6-direcciones`: notación, abreviado y prefijos (CCNA 1.4; RFC 4291)
+- [x] `ipv6-tipos`: tipos de direcciones y EUI-64 modificado (RFC 4291)
+- [x] `cabecera-ipv6`: cabecera y extensiones (RFC 8200)
+- [x] `icmpv6-ndp`: ICMPv6 y Neighbor Discovery: el ARP de IPv6 (RFC 4443, 4861; captura v6)
+- [x] `slaac-dhcpv6`: SLAAC y DHCPv6 (RFC 4862, 8415)
+- [x] `ipv6-seguridad`: rutas estáticas IPv6 y RA guard (CCNA 4.7.d)
+- [x] Juegos: **Abreviar y expandir IPv6** (`ipv6-notacion`, en `ipv6-direcciones`: la forma más corta se valida expandiendo y comparando el largo, así acepta mayúsculas) · **Generá la dirección EUI-64** (`eui64`, en `ipv6-tipos`: identificador, link-local o global; en difícil, MAC locales)
+- [x] Lab: dual stack con SLAAC y rutas estáticas IPv6 en Packet Tracer (en `slaac-dhcpv6`; termina con DHCPv6 sin estado). Se eligió Packet Tracer y no namespaces porque Linux necesita radvd para mandar RA. Jeremy: CCNA Day 31 a 33
+- [x] Tarea (en `ipv6-seguridad`): "Dual stack en tres sedes (y el piloto que salió raro)": plan /64 por sede y VLAN, estáticas, un RA falso desde un puerto de usuario y una estática de Central que arma un bucle
 
 ### Unidad 5: Servicios: DHCP, DNS, NAT, NTP, SNMP, Syslog (N1)
 - [ ] `dhcp`: DHCPv4: cliente, servidor y relay (CCNA 1.7; RFC 2131; captura dhcp; Kurose lab DHCP)
@@ -277,6 +277,10 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] ospfv2: router ID automático (loopback más alto), costo con referencia de 100 Mbps, `ip ospf network point-to-point`, `passive-interface`, `show ip ospf neighbor` y `interface brief`; vecino trabado en ExStart con MTU distinto
 - [ ] ospfv3: `ipv6 router ospf`, `ipv6 ospf 1 area 0`, router ID obligatorio sin IPv4
 - [ ] fhrp: `standby` y `vrrp` (sintaxis según versión de IOS), `show standby brief`, tracking; formato de las salidas de la tarea
+- [ ] ipv6-direcciones e ipv6-tipos: `ipv6 address ... eui-64`, `ipv6 address fe80::1 link-local`, `show ipv6 interface [brief]`
+- [ ] icmpv6-ndp: `show ipv6 neighbors`, `debug ipv6 nd`
+- [ ] slaac-dhcpv6: el lab completo; `ipv6 address autoconfig`/`dhcp`, `ipv6 nd other-config-flag`/`managed-config-flag`, `ipv6 dhcp pool`; si Packet Tracer arma el identificador con EUI-64 o al azar
+- [ ] ipv6-seguridad: `ipv6 route` (link-local con interfaz, flotante), RA guard (`ipv6 nd raguard policy`, `device-role`, `attach-policy`), si Packet Tracer lo soporta; formato de las salidas de la tarea
 
 ## A verificar sin Packet Tracer (sin fuente en la carpeta)
 - [ ] banco-de-trabajo: sintaxis de `ip netns` / `ip -n` (comprobar con `man ip-netns`)
@@ -299,6 +303,13 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] ospfv2: la interpretación del cambio de router ID en ospf.cap
 - [ ] ospfv3: familias de direcciones (IPv4 sobre OSPFv3) y la práctica de no usar IPsec
 - [ ] fhrp: HSRPv2 (224.0.0.102, FF02::66, UDP 2029, MAC 00:00:0c:9f:fX:XX), GLBP y VRRPv2 (la captura es v2 y la RFC de la carpeta es la v3)
+- [ ] ipv6-direcciones: reglas de RFC 5952 (comprimir la racha más larga, la primera si empatan, minúsculas); reconocimiento en IPv6
+- [ ] ipv6-tipos: 2001:db8::/32 de documentación (RFC 3849), fd00::/8 (RFC 4193), identificadores al azar por defecto (RFC 8981, 7217), MAC multicast 33:33 (RFC 2464)
+- [ ] cabecera-ipv6: números 50 y 51 de ESP y AH, el agujero negro de PMTU, evasión con extensiones y fragmentos, el túnel deducido por el MSS 1220
+- [ ] icmpv6-ndp: ataques a NDP (NA falso, negación de DAD), filtrado de ICMPv6 (RFC 4890)
+- [ ] slaac-dhcpv6: DHCPv6 sin opción de router por defecto, DNS en el RA (RFC 8106), correlacionar cachés de vecinos con tablas MAC
+- [ ] ipv6-seguridad: IPv6 activo y preferido por defecto en los sistemas, RA con lifetime 0 como ataque, RA guard (RFC 6105), DHCPv6 guard, uso real de SEND
+- [ ] Comandos de Linux y Windows de la unidad 4 (`ip -6`, `ping -6`, `netsh ... neighbors`, `ipconfig`)
 
 ## Decisiones y notas
 - Los juegos propuestos se mantienen; en U0 se agregan dos (no estaban en la lista) y U2 queda con tres porque el pedido trae tres.
@@ -312,6 +323,9 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - Los rangos de cada subred de arp-storm.pcap (lección `subnetting`) salen de tshark agrupando IP buscadas por IP de emisor; los saltos del traceroute de `icmp`, de tshark sobre la traza de Kurose (solo campos, la traza se enlaza).
 - U2: el orden de la unidad es ethernet, switch-aprende, arp, vlan, inter-vlan, stp, etherchannel, cdp-lldp, puertos-acceso. Ninguna lección de U2 tiene RFC: la sección final es "Para leer más" (802.1D, 802.1Q, 802.1AX y 802.1AB son de la IEEE y no están en la carpeta).
 - U2: etherchannel, puertos-acceso y la parte Cisco de vlan, stp y cdp-lldp no tienen fuente conceptual en la carpeta (solo el temario CCNA): van con aviso "a verificar" general. Si se suma una fuente (por ejemplo, un libro abierto de switching), revisar esas lecciones primero.
+- U4: el orden de la unidad es ipv6-direcciones, ipv6-tipos, cabecera-ipv6, icmpv6-ndp, slaac-dhcpv6, ipv6-seguridad. Captura: v6.pcap (6bone, prefijos 3ffe::): EUI-64 de la PC y el router, SYN del paquete 16 en hexadecimal, MSS 1440/1220, NUD unicast, NS a la solicited-node (paquete 138), traceroute6 (86 a 113), RS y RA (131 y 132).
+- U4: CNP3 tiene dos errores en protocols_ipv6.md (DHCPv6 en el puerto 67 y RS a FF01::2); se usaron RFC 8415 y la captura, y la lección slaac-dhcpv6 lo avisa.
+- U4: RA guard y sus comandos no tienen fuente: la lección ipv6-seguridad explica la idea (roles host y router por puerto) con aviso "a verificar".
 - U3: el orden de la unidad es tabla-ruteo, estaticas, dv-ls, ospfv2, ospfv3, fhrp. Captura de ospfv2: ospf.cap. Capturas de ospfv3 y fhrp: The Ultimate PCAP (Weber), que trae OSPFv3, HSRPv1 y v2, VRRPv2 y GLBP; se descomprime en el scratchpad para analizarla, nunca dentro del repo.
 - U3: datos de captura verificados con tshark: en ospf.cap, router ID .3 en la IP .2, DR/BDR por IP y vecinos por router ID, LS Update a 224.0.0.6 desde el no-DR y seis externos tipo 2; en Ultimate, cambio de activo HSRP a los 10 s del último Hello (holdtime) y de master VRRP a los 3,61 s (3 × 1 + 156/256), y el router OSPFv3 172.16.1.6 con hop limit 64.
 - U3: el juego "Camino OSPF por costo" quedó en `dv-ls` (donde se explica Dijkstra) y no en `ospfv2`, que ya tiene el lab. La distancia administrativa no tiene fuente (RFC 1812 la deja en "Vendor Policy"): por eso el juego de longest prefix match no la usa.
