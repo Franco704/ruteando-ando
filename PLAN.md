@@ -47,7 +47,7 @@ Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda e
 - [x] **Fase 6**: unidad 5 (7 lecciones, 2 juegos, 2 labs, tarea de unidad; 23 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 7**: unidad 6 (5 lecciones, 1 juego, 2 labs, tarea de unidad; 25 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 8**: unidad 7 (5 lecciones, 2 juegos, 1 lab con namespaces, tarea de unidad; 28 tests; Firefox headless en escritorio y 390 px)
-- [ ] **Fase 9**: unidad 8
+- [x] **Fase 9**: unidad 8 (5 lecciones, 1 juego, 1 lab con Zeek sin sudo, tarea de unidad; 30 tests; Firefox headless en escritorio y 390 px)
 - [ ] **Fase 10**: unidad 9
 - [ ] **Fase 11**: unidad 10
 - [ ] **Fase 12**: unidad 11
@@ -149,14 +149,14 @@ Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea
 - [x] Tarea (en `captura-grande`): "¿Qué hizo el usuario en estos cuatro segundos?" sobre http-wireshark-trace4-1 (Kurose, enlazada): página y PNG por HTTP, imagen redirigida a HTTPS, OCSP, conexión sin usar y ruido de fondo; evidencia contra inferencia
 
 ### Unidad 8: Monitoreo y detección: NSM y SOC (N2)
-- [ ] `nsm`: NSM y el trabajo del SOC (Security Onion docs)
-- [ ] `zeek`: Zeek y sus logs: conn, dns, http, ssl (Zeek docs, CC BY)
-- [ ] `suricata`: Suricata: reglas y EVE JSON (docs CC BY-NC: solo resumir)
-- [ ] `tls-dns-cifrado`: TLS 1.3, DoT y DoH vistos por el analista (RFC 8446, 7858, 8484; Kurose lab TLS)
-- [ ] `incidentes`: respuesta a incidentes e IDPS (NIST 800-61r3, 800-94)
-- [ ] Juegos: **Triage de alertas** (logs propios estilo Zeek y Suricata generados al azar: falso positivo, escalar o cerrar)
-- [ ] Lab: Zeek sobre una captura (`zeek -r`), sin sudo; Security Onion queda como lectura
-- [ ] Tarea: informe de triage de tres alertas con línea de tiempo
+- [x] `nsm`: NSM y el trabajo del SOC (Zeek About: los cuatro tipos de datos; Security Onion: visibilidad, norte-sur/este-oeste, recorrido, 540 GB/día a 50 Mbps; NIST 800-94 §4.2.2: sensores; captura: tls-wireshark-trace1 como transacciones)
+- [x] `zeek`: Zeek y sus logs: conn, dns, http, ssl, weird y notice; conn_state e history; pivotear con el uid (Zeek docs, CC BY; ejemplos de testmyids.com, TLS 1.3 y ESNI de la propia documentación)
+- [x] `suricata`: Suricata: reglas y EVE JSON (docs CC BY-NC: solo resumir; reglas de ejemplo propias; prueba de testmynids.org de la guía rápida; NIST 800-94 §2.2–2.3: métodos, FP/FN, ajuste, evasión)
+- [x] `tls-dns-cifrado`: TLS 1.3, DoT y DoH vistos por el analista (RFC 8446, 7858, 8484; Zeek ssl.log con ECH; captura: tls-wireshark-trace1 de Kurose)
+- [x] `incidentes`: respuesta a incidentes e IDPS (NIST 800-61r3 con CSF 2.0, 800-94; Security Onion Alerts/Cases). Cierra la unidad
+- [x] Juegos: **Triage de alertas** (`triage`, en `suricata`: escaneo, ataque web, fuerza bruta SSH, túnel DNS, beaconing y descarga de .exe; falso positivo, verdadero sin impacto o escalar; en difícil, líneas de ruido)
+- [x] Lab: Zeek sobre tls-wireshark-trace1 (`zeek -r` o la imagen `zeek/zeek:lts` con podman/docker, sin sudo; en `zeek`): conn_state, ROT13 de Sophos, TLS 1.2 contra 1.3, pivotear con el uid. Security Onion queda como lectura
+- [x] Tarea (en `incidentes`): "Triage de tres alertas": túnel DNS que es el antivirus en ROT13 (FP), fuerza bruta SSH exitosa en el bastión con subida y barrido del 445 (incidente con línea de tiempo y contención) y path traversal con 404 (sin impacto)
 
 ### Unidad 9: BGP y routing de Internet (N3)
 - [ ] `sistemas-autonomos`: sistemas autónomos y routing entre dominios (CNP3 protocols_bgp)
@@ -258,6 +258,7 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] Lab "Un servidor DHCP y DNS con dnsmasq entre namespaces" (`src/lecciones/dhcp.js`): que `/etc/netns/cli/resolv.conf` evite pisar el DNS del equipo; las opciones de `dnsmasq` (lease de 2 min como mínimo, `--local=/lab/`, `--address`); `dhcpcd -4 -B -C resolv.conf` y `dhclient -4 -d -v` dentro del namespace; que la renovación salga en unicast a los 60 s; NXDOMAIN para `nada.lab`
 - [ ] Lab "OSPF entre tres routers FRR con containerlab" (`src/lecciones/ospfv2.js`): si `frr-ssh:latest` falta y `frrouting/frr:latest` alcanza; el `tcpdump` con `ip netns exec` sobre el contenedor; que r1 vea 10.0.3.0/24 por dos saltos (ECMP); que `ip ospf hello-interval 5` en r2 tire el vecino a los 40 s
 - [ ] Lab "Un firewall con estado en VyOS con containerlab" (`src/lecciones/firewall.js`): que `br_netfilter` haga falta; nombres de los contenedores; que la configuración tenga el conjunto `WAN-LAN` con drop por defecto y reglas 10 y 20; la sintaxis `set firewall ipv4 name ... rule 30` de la versión de VyOS de la imagen (el README usa `show firewall zone-policy`, de versiones viejas); que `nc` de busybox escuche con `-l -p 8080`; `show configuration commands | match firewall` y `show firewall`
+- [ ] Lab "Zeek sobre la traza TLS de Kurose" (`src/lecciones/zeek.js`, sin sudo pero no corrido acá: Zeek no está instalado y bajar la imagen con podman no se autorizó en la sesión): qué logs salen (¿`quic.log`, `x509.log`?), que la mayoría quede en `S1` y la de 34.226.161.166 en `OTH`, el estado de las que cierran con FIN y RST, que QUIC aparezca en `conn.log` como la de más bytes, que `ssl.log` traiga las 8 sesiones QUIC, y los comandos de `jq` del lab
 - [ ] Lab "Una conexión TCP entre dos namespaces" (`src/lecciones/tcp.js`): `nc -l -p 8080` contra `nc -l 8080` (OpenBSD); qué segmentos muestra `tcpdump -n -S`; si el servidor cierra solo con Ctrl+D del cliente; estados en `ss -tan`; RST con seq 0 y ack = ISN + 1; que `iptables` funcione dentro del namespace (o usar `nft`) y los reintentos del SYN (1, 2, 4 s)
 
 ## A verificar en Packet Tracer
@@ -339,6 +340,10 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] udp: `nc -u`, `ss -uln`, `netstat -an -p udp`, `traceroute` (sondas UDP, rango de puertos); amplificación y escaneos de UDP
 - [ ] tcp: `ss -tan`/`-tlnp`, `tcpdump -S`, `tshark -z conv,tcp`; window scale (RFC 7323); firmas de escaneo, inundación de SYN, TTL de un RST
 - [ ] conversaciones: `tshark -z follow`, `-z endpoints`, `--export-objects`, `sha256sum`
+- [ ] nsm: configuración de un puerto espejo; opciones de `tshark` y `capinfos` (ya en U7)
+- [ ] suricata: `suricata -r/-S/-l/-T` y `jq` sobre eve.json contra un Suricata instalado; que las dos reglas propias carguen (`http.uri; content:"../"` y `dns.query; content:...; nocase`)
+- [ ] tls-dns-cifrado: `openssl s_client -tls1_3 -servername`, `dig +tls` (desde qué versión); prácticas de "Mirada SOC" (JA3 como indicador, política de resolvedores, intercepción de TLS)
+- [ ] incidentes: `date -u -d @`, `jq -s 'sort_by(.ts)'`, `sha256sum`
 - [ ] captura-grande: `capinfos`, `editcap -A/-B`, `mergecap`, `tshark -z io,phs` e `io,stat`; prácticas de "Mirada SOC" (hipótesis, cadena de custodia)
 
 ## Decisiones y notas
@@ -374,4 +379,8 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - U7: el orden es wireshark, udp, tcp, conversaciones, captura-grande. La tarea va en `captura-grande` y usa la traza http-wireshark-trace4-1 de Kurose (enlace al zip; no se redistribuye), no The Ultimate PCAP, porque una tarea de "qué pasó" necesita un tiempo continuo y la Ultimate es una unión de capturas.
 - U7: un solo lab (namespaces en `tcp`); `wireshark` y `conversaciones` usan capturas ya hechas y comandos de tshark en lugar de lab propio.
 - U7: datos con tshark: http.cap (DNS 13/17 con UDP 55 y 154; dos conexiones, la segunda sin handshake; objetos 27 y 38; retransmisión espuria 36 y ACK duplicado 37; Keep-Alive timeout=15 y cierre a medias 40–43); 200722_tcp_anon (hello, RFC 2549 de 9519 bytes y "b", "y", "e"; cierres de 3 y 4 segmentos); tcp-wireshark-trace1-1 (ISN 4236649187 y 1068969752, MSS 1460, WS 64/128, ventana 2058 × 64, sin retransmisiones); Ultimate 35615–35641 (traceroute UDP, TTL 12, Port Unreachable); http-wireshark-trace4-1 para la tarea. `captura-grande` usa solo la ficha de la Ultimate.
+- U8: el orden es nsm, zeek, suricata, tls-dns-cifrado, incidentes. La tarea va en `incidentes`. El juego de triage va en `suricata` (después de ver Zeek y Suricata). `nsm` e `incidentes` no tienen captura propia: `nsm` usa la traza TLS de Kurose como ejemplo de transacciones e `incidentes` se apoya en los logs de la tarea.
+- U8: datos con tshark sobre tls-wireshark-trace1 (Kurose): 1068 paquetes en 6,5 s; 21 conversaciones TCP y 8 QUIC; 12 TLS 1.2 y 6 TLS 1.3 por TCP, 8 TLS 1.3 por QUIC; cics: Client Hello 28, Server Hello 32 (0xc02f), certificado 37 (www.cs.umass.edu con SAN www.cics.umass.edu, InCommon → USERTrust); Mozilla: Client Hello 96, Server Hello 103 (0x0303 + supported_versions 0x0304, 0x1301, CCS de compatibilidad); 53 consultas DNS, 28 a sophosxl.net con nombres en ROT13 (jjj.pvpf.hznff.rqh = www.cics.umass.edu) y IP al revés. Lo que diría Zeek se dedujo de eso, sin correrlo.
+- U8: los logs del juego y de la tarea son inventados, con direcciones de documentación (RFC 5737), y el dominio del antivirus es ficticio (rep.antivirus-ejemplo.net) con la misma idea del ROT13 de Sophos. Las reglas de Suricata de la lección son propias (la documentación es CC BY-NC).
+- U8: el juego usa `pre.log` con `white-space: pre-wrap` (en `styles/ruteando.css`) para que las líneas JSON se lean a 390 px sin scroll lateral.
 - U7: el juego "¿Qué protocolo es?" usa 24 líneas de las fichas (wiki de Wireshark y trazas de Kurose) verificadas con tshark; el de TCP se comprueba en los tests contra la traza de Kurose y 200722_tcp_anon.

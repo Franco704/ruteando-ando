@@ -50,6 +50,11 @@ import { udp } from './lecciones/udp.js';
 import { tcp } from './lecciones/tcp.js';
 import { conversaciones } from './lecciones/conversaciones.js';
 import { capturaGrande } from './lecciones/captura-grande.js';
+import { nsm } from './lecciones/nsm.js';
+import { zeek } from './lecciones/zeek.js';
+import { suricata } from './lecciones/suricata.js';
+import { tlsDnsCifrado } from './lecciones/tls-dns-cifrado.js';
+import { incidentes } from './lecciones/incidentes.js';
 
 export const UNIDADES = [
   { n: 0, nivel: 'N1', u: 'p1', title: 'Entorno y capa física', blurb: 'banco de trabajo, capas, medios, virtualización y la CLI de IOS' },
@@ -75,6 +80,7 @@ export const LECCIONES = [bancoDeTrabajo, capas, medios, virtualizacion, cliIos,
   ipv6Direcciones, ipv6Tipos, cabeceraIpv6, icmpv6Ndp, slaacDhcpv6, ipv6Seguridad,
   dhcp, dns, ntp, snmp, syslog, transferencia, nat,
   firewall, acl, seguridadL2, aaa, ipsec,
-  wireshark, udp, tcp, conversaciones, capturaGrande];
+  wireshark, udp, tcp, conversaciones, capturaGrande,
+  nsm, zeek, suricata, tlsDnsCifrado, incidentes];
 export const unidad = (n) => UNIDADES.find((x) => x.n === n);
 export const leccionesDe = (n) => LECCIONES.filter((l) => l.unidad === n);

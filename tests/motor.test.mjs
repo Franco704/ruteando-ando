@@ -347,3 +347,32 @@ test('rondas de los juegos de la unidad 7', () => {
     else assert.ok(r.validar(r.respuesta) && !r.validar('x'));
   }
 });
+
+import { decidir, VEREDICTOS, triageJuego } from '../src/juegos/triage.js';
+
+test('triage: el veredicto separa falso positivo, sin impacto y escalar', () => {
+  const [FP, CERRAR, ESCALAR] = [0, 1, 2];
+  assert.equal(decidir({ tipo: 'escaneo', interno: false }), CERRAR);
+  assert.equal(decidir({ tipo: 'escaneo', interno: true }), ESCALAR);
+  assert.equal(decidir({ tipo: 'web', status: 404 }), CERRAR);
+  assert.equal(decidir({ tipo: 'web', status: 200 }), ESCALAR);
+  assert.equal(decidir({ tipo: 'ssh', exitoso: true }), ESCALAR);
+  assert.equal(decidir({ tipo: 'dns', antivirus: true }), FP);
+  assert.equal(decidir({ tipo: 'beacon', conocido: false }), ESCALAR);
+  assert.equal(decidir({ tipo: 'exe', actualizaciones: true }), FP);
+  assert.throws(() => decidir({ tipo: 'otro' }));
+});
+
+test('rondas del juego de la unidad 8', () => {
+  for (const { id } of triageJuego.niveles) {
+    const vistas = new Set();
+    for (let i = 0; i < 300; i++) {
+      const r = triageJuego.generar(id);
+      assert.ok(r.html && r.explicacion && r.opciones === VEREDICTOS);
+      assert.ok(r.correcta >= 0 && r.correcta < 3);
+      assert.equal(r.html.includes('Pista'), id === 'facil');
+      vistas.add(r.correcta);
+    }
+    assert.equal(vistas.size, 3, `${id}: salen los tres veredictos`);
+  }
+});

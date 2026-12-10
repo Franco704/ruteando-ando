@@ -25,6 +25,7 @@ pre.topologia { line-height: 1.25; }
 .j-form input { flex: 1 1 200px; min-height: 44px; padding: 0 12px; font: 400 1rem var(--f-mono); border: 1px solid var(--linea); border-radius: 8px; background: var(--superficie); color: var(--tinta); }
 .j-fb .note { margin-bottom: 10px; }
 .j-fb ol { margin: 6px 0 0; }
+.j-ronda pre.log { white-space: pre-wrap; overflow-wrap: anywhere; }   /* líneas de log largas: que se lean sin scroll lateral */
 .criterios { list-style: none; padding: 0 !important; }
 .criterios label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; min-height: 32px; }
 .criterios input { width: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: var(--acento); }
