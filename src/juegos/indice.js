@@ -9,5 +9,6 @@ import { stpJuego } from './stp.js';
 import { lpmJuego, ospfJuego } from './ruteo.js';
 import { notacionJuego, euiJuego } from './ipv6.js';
 import { doraJuego, dnsJuego } from './servicios.js';
+import { aclJuego } from './acl.js';
 
-export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego, notacionJuego, euiJuego, doraJuego, dnsJuego].map((j) => [j.id, j]));
+export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego, notacionJuego, euiJuego, doraJuego, dnsJuego, aclJuego].map((j) => [j.id, j]));

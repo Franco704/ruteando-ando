@@ -111,7 +111,7 @@ sudo dhclient -v eth0      <span class="c">o dhcpcd, o NetworkManager: depende d
   <li><strong>Agotamiento del pool.</strong> Un atacante pide direcciones con miles de MAC inventadas hasta vaciar el pool; los equipos legítimos quedan sin IP (y listos para aceptar al servidor falso).</li>
   <li><strong>Los logs de DHCP son evidencia.</strong> Para saber qué equipo tenía cierta IP a cierta hora, hay que mirar los leases: IP, MAC, nombre y horario. Systems Approach lo advierte: DHCP hace más dinámica la relación entre equipo y dirección, y eso complica encontrar a un equipo que se porta mal.</li>
 </ul>
-<div class="note verificar sin-fuente"><p>Los ataques de servidor falso y de agotamiento no tienen fuente en la carpeta; RFC 2131 §7 solo dice que DHCP no tiene autenticación y que un servidor no autorizado puede dar datos falsos.</p></div>
+<p>Los dos ataques están en RFC 2131 §7: un servidor no autorizado puede dar router y DNS falsos, y un cliente malicioso puede quedarse con todos los recursos.</p>
 
 <!--juegos-->
 

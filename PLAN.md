@@ -45,7 +45,7 @@ Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda e
 - [x] **Fase 4**: unidad 3 (6 lecciones, 2 juegos, 1 lab con containerlab, tarea de unidad; 17 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 5**: unidad 4 (6 lecciones, 2 juegos, 1 lab en Packet Tracer, tarea de unidad; 20 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 6**: unidad 5 (7 lecciones, 2 juegos, 2 labs, tarea de unidad; 23 tests; Firefox headless en escritorio y 390 px)
-- [ ] **Fase 7**: unidad 6
+- [x] **Fase 7**: unidad 6 (5 lecciones, 1 juego, 2 labs, tarea de unidad; 25 tests; Firefox headless en escritorio y 390 px)
 - [ ] **Fase 8**: unidad 7
 - [ ] **Fase 9**: unidad 8
 - [ ] **Fase 10**: unidad 9
@@ -129,14 +129,14 @@ Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea
 - [x] Tarea (en `nat`): "Los usuarios nuevos no navegan": VLAN nueva sin `ip helper-address` ni ámbito, sin `ip nat inside` y fuera de la ACL del PAT, y dos logs sin NTP que no se pueden alinear
 
 ### Unidad 6: Seguridad de la red: ACL, L2, AAA, IPsec (N1–N2)
-- [ ] `firewall`: políticas y tipos de firewall (NIST 800-41r1)
-- [ ] `acl`: ACL estándar, extendidas, numeradas y con nombre (CCNA 4.6)
-- [ ] `seguridad-l2`: port security, DHCP snooping, DAI y storm control (CCNA 4.7)
-- [ ] `aaa`: usuarios locales, RADIUS y TACACS+ (CCNA 4.1; RFC 2865, 8907)
-- [ ] `ipsec`: IPsec y VPN de sitio a sitio y de acceso remoto (CCNA 4.5; RFC 4301, 7296)
-- [ ] Juegos: **¿Pasa o no pasa?** (ACL y paquete generados; evaluar en orden con el deny implícito)
-- [ ] Lab: ACL y seguridad de capa 2 en Packet Tracer; firewall en `vyos-firewall-basics` (containerlab, sudo). Jeremy: CCNA Day 34, 35, 42, 49 a 51
-- [ ] Tarea: escribir la política de ACL para tres zonas y justificar el orden de las reglas
+- [x] `firewall`: políticas y tipos de firewall (NIST 800-41r1; captura: log de sesión NetScreen de The Ultimate PCAP)
+- [x] `acl`: ACL estándar, extendidas, numeradas y con nombre (CCNA 4.6; sin fuente conceptual; captura: log de la ACL vty-access)
+- [x] `seguridad-l2`: port security, DHCP snooping, DAI y storm control (CCNA 4.7; RFC 2131 §7, RFC 826; captura: DORA por relay)
+- [x] `aaa`: usuarios locales, RADIUS y TACACS+ (CCNA 4.1; RFC 2865, 8907; captura: RADIUS y TACACS+ de The Ultimate PCAP)
+- [x] `ipsec`: IPsec y VPN de sitio a sitio y de acceso remoto (CCNA 4.5; RFC 4301, 7296; captura: IKEv2 + ESP por IPv6 y NAT-T). Cierra la unidad
+- [x] Juegos: **¿Pasa o no pasa?** (`acl-pasa`, en `acl`: estándar, extendidas y wildcards raras; primera coincidencia o deny implícito)
+- [x] Labs: firewall con estado en `vyos-firewall-basics` (en `firewall`, containerlab, sudo) · ACL y seguridad de capa 2 en Packet Tracer (en `seguridad-l2`; Jeremy CCNA Day 35, 42, 49, 50 y 51)
+- [x] Tarea (en `ipsec`): "La política de tres zonas": matriz de zonas, cuatro ACL con nombre justificando el orden, y los errores de las ACL del pasante (permit any arriba, sentido out, VPN sin ESP ni 4500, sin respuestas)
 
 ### Unidad 7: Captura y análisis de tráfico (N1–N2)
 - [ ] `wireshark`: captura, filtros de captura y de visualización (Wireshark User's Guide)
@@ -257,6 +257,7 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] Comandos de los desafíos de captura (arriba)
 - [ ] Lab "Un servidor DHCP y DNS con dnsmasq entre namespaces" (`src/lecciones/dhcp.js`): que `/etc/netns/cli/resolv.conf` evite pisar el DNS del equipo; las opciones de `dnsmasq` (lease de 2 min como mínimo, `--local=/lab/`, `--address`); `dhcpcd -4 -B -C resolv.conf` y `dhclient -4 -d -v` dentro del namespace; que la renovación salga en unicast a los 60 s; NXDOMAIN para `nada.lab`
 - [ ] Lab "OSPF entre tres routers FRR con containerlab" (`src/lecciones/ospfv2.js`): si `frr-ssh:latest` falta y `frrouting/frr:latest` alcanza; el `tcpdump` con `ip netns exec` sobre el contenedor; que r1 vea 10.0.3.0/24 por dos saltos (ECMP); que `ip ospf hello-interval 5` en r2 tire el vecino a los 40 s
+- [ ] Lab "Un firewall con estado en VyOS con containerlab" (`src/lecciones/firewall.js`): que `br_netfilter` haga falta; nombres de los contenedores; que la configuración tenga el conjunto `WAN-LAN` con drop por defecto y reglas 10 y 20; la sintaxis `set firewall ipv4 name ... rule 30` de la versión de VyOS de la imagen (el README usa `show firewall zone-policy`, de versiones viejas); que `nc` de busybox escuche con `-l -p 8080`; `show configuration commands | match firewall` y `show firewall`
 
 ## A verificar en Packet Tracer
 - [ ] ARP: comandos de IOS de "Comandos", salida de `show ip arp` de la tarea, configuración de DAI en "Mirada SOC"
@@ -289,6 +290,10 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] syslog: `logging host`, `logging trap`, `logging buffered`, `service timestamps log datetime msec localtime show-timezone`, `service sequence-numbers`, `logging source-interface`, `logging synchronous`; formato `%FAC-SEV-MNEMONIC`
 - [ ] transferencia: `copy running-config tftp:` y `scp://`, `ip scp server enable`, `archive` con `path` y `write-memory`, `verify /md5`
 - [ ] nat: el lab completo; `ip nat inside source list ... overload`, `static` (también con puerto), `pool`, `show ip nat translations` y `statistics`, los términos inside/outside local/global, que R1 responda ARP por la dirección de la estática; formato de las salidas de la tarea
+- [ ] acl: rangos de números (1–99, 1300–1999, 100–199, 2000–2699), `access-list`, `ip access-list extended`, líneas numeradas, `remark`, `log`, `ip access-group`, `access-class`, `show access-lists`, `show ip interface`; que el tráfico del propio router no pase por las ACL de salida; operadores `eq/gt/lt/neq/range`
+- [ ] seguridad-l2: el lab completo; port security (`maximum`, `sticky`, `violation` y su comportamiento, err-disabled, `errdisable recovery`), DHCP snooping (`trust`, `limit rate`, `no ip dhcp snooping information option`, `show ip dhcp snooping binding`), DAI (si Packet Tracer lo tiene), `storm-control`; que un servidor de Packet Tracer pueda hacer de DHCP falso
+- [ ] aaa: `aaa new-model`, `tacacs server` / `radius server` (y la sintaxis vieja `-server host`), `aaa authentication login default group tacacs+ local`, `aaa authorization exec`, `aaa accounting commands 15`, `test aaa`
+- [ ] ipsec: `show crypto ikev2 sa`, `show crypto ipsec sa`, `show crypto session`; la sintaxis de ACL de la tarea (`permit esp`, `established`, `echo-reply`, `unreachable`)
 
 ## A verificar sin Packet Tracer (sin fuente en la carpeta)
 - [ ] banco-de-trabajo: sintaxis de `ip netns` / `ip -n` (comprobar con `man ip-netns`)
@@ -318,13 +323,17 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] slaac-dhcpv6: DHCPv6 sin opción de router por defecto, DNS en el RA (RFC 8106), correlacionar cachés de vecinos con tablas MAC
 - [ ] ipv6-seguridad: IPv6 activo y preferido por defecto en los sistemas, RA con lifetime 0 como ataque, RA guard (RFC 6105), DHCPv6 guard, uso real de SEND
 - [ ] Comandos de Linux y Windows de la unidad 4 (`ip -6`, `ping -6`, `netsh ... neighbors`, `ipconfig`)
-- [ ] dhcp: servidor falso y agotamiento del pool; `ipconfig /release` y `/renew`, `ip -4 addr` (dynamic, valid_lft), `dhclient`
+- [ ] dhcp: `ipconfig /release` y `/renew`, `ip -4 addr` (dynamic, valid_lft), `dhclient`
 - [ ] dns: opciones de `nslookup`, `dig` (+trace, -x), `resolvectl`, `ipconfig /displaydns`; túneles y DGA por DNS, puertos de origen al azar
 - [ ] ntp: `timedatectl`, `chronyc sources`, `w32tm`; amplificación con NTP
 - [ ] snmp: nombres de los OID de la captura (IF-MIB, HOST-RESOURCES-MIB), puertos 161 y 162 (RFC 3417), communities (RFC 3584), `snmpget` y `snmpwalk`
 - [ ] syslog: UDP 514 (RFC 5426), formato BSD (RFC 3164), `%SYS-5-CONFIG_I`, `logger`, `journalctl -p`
 - [ ] transferencia: toda la lección (RFC 1350, 959 y 4251 a 4254 no están): puertos, modo activo y pasivo, bloques de TFTP; comandos `scp`, `sftp`, `sha256sum`
 - [ ] nat: registros de NAT para investigar y CGNAT
+- [ ] firewall: NAT como función de ruteo y los tipos de firewall están en NIST; el uso de “next generation” y UTM, y las prácticas de "Mirada SOC"
+- [ ] seguridad-l2: inundación de MAC; mensajes de syslog de port security y DHCP snooping
+- [ ] aaa: puerto 1813 de accounting (RFC 2866), 802.1X / Wi-Fi / VPN como usos de RADIUS, prácticas de "Mirada SOC"
+- [ ] ipsec: VPN SSL/TLS de acceso remoto; `swanctl`, `tcpdump` con `ip proto 50`; prácticas de "Mirada SOC"
 
 ## Decisiones y notas
 - Los juegos propuestos se mantienen; en U0 se agregan dos (no estaban en la lista) y U2 queda con tres porque el pedido trae tres.
@@ -351,3 +360,8 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - U5: datos de captura con tshark: dhcp.pcap (bandera B apagada, xid distinto entre Discover y Request, router y DNS pedidos y no dados, T1/T2 = 50/87,5 %); dns.cap (TTL 86400 → 86340 con 60 s y 0,4 ms, CNAME sin AAAA con RCODE 0, NXDOMAIN, SRV de un dominio .local a un DNS externo); The Ultimate PCAP: relay 36937–36946 (giaddr 192.168.69.1, hops 1, 67→67), NAK 3416–3418, NTP 5080–5081 (estrato 1, DCF77, T2 anterior a T1), SNMP 4073/21546/32597/36955–36957, syslog 2248–3787 y 5239 (PRI 189/187/190, un segundo de desfase constante con la captura), TFTP 5928–5951, FTP 22955–23035, SSH 5211–5213; trazas NAT de Kurose (puerto 53924 conservado, TTL 64 → 63).
 - U5: communities de SNMP y contraseñas de FTP se muestran recortadas, como la de Telnet en U0. El contenido del respaldo TFTP no se muestra.
 - U5: el juego DNS usa las zonas del ejemplo de Systems Approach (edu, princeton.edu, cs.princeton.edu, com) y zonas inventadas con direcciones de documentación (ar, com.ar, tienda.com.ar, ejemplo.com). El modelo del DORA se comprueba en los tests contra dhcp.pcap y el relay de The Ultimate PCAP.
+- U6: el orden de la unidad es firewall, acl, seguridad-l2, aaa, ipsec (el plan arrancaba con `firewall`; `ipsec` va última y lleva la tarea, que mezcla ACL, VPN y la política de firewall). Las ACL y las funciones de switch no tienen fuente conceptual (solo el temario CCNA): aviso "a verificar" general; el orden de revisión y el deny por defecto se apoyan en NIST 800-41r1.
+- U6: el lab de VyOS no se copia: se clona `containerlab-free-labs` (MIT) y los pasos son propios. Va con `sudo` y aviso sin fuente. El lab de Packet Tracer junta ACL extendida, VTY con SSH y la seguridad de capa 2 en una sola topología.
+- U6: datos de captura con tshark sobre The Ultimate PCAP: NetScreen 11831 (Permit, sent=136 rcvd=0, AGE OUT); ACL vty-access 5239; DORA por relay con NAK 49164–49179; RADIUS 36871–36876 (bob en claro, contraseña oculta, NAS-IP 127.0.0.1; también por IPv6 en 36865); TACACS+ 36799–36860 (tres autenticaciones START/REPLY/CONTINUE/REPLY en conexiones separadas, autorización, dos accounting, flags 0x00); IKEv2 6596–6606 (INIT sin respuesta 32 s antes, SPI 0x3d713155 y 0xf918698d); NAT-T 47142–47148 (100.93.7.250, pasa a 4500 desde IKE_AUTH).
+- U6: RFC 2131 §7 sí trae el servidor DHCP falso y el agotamiento del pool: se corrigió el aviso "sin fuente" de `dhcp` (U5).
+- NIST 800-41r1 escribe "ICMP code 3" y "code 8" donde son tipos: la lección `firewall` lo aclara.

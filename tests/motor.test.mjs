@@ -280,3 +280,39 @@ test('rondas de los juegos de la unidad 5', () => {
     }
   }
 });
+
+import { dirCoincide, evaluar, lineaTexto, aclJuego } from '../src/juegos/acl.js';
+
+test('ACL: wildcards, primera coincidencia y deny implícito', () => {
+  assert.ok(dirCoincide({ ip: '192.168.10.0', wc: '0.0.0.255' }, '192.168.10.77'));
+  assert.ok(!dirCoincide({ ip: '192.168.10.0', wc: '0.0.0.255' }, '192.168.11.77'));
+  assert.ok(dirCoincide({ ip: '192.168.10.16', wc: '0.0.0.15' }, '192.168.10.31'));
+  assert.ok(!dirCoincide({ ip: '192.168.10.16', wc: '0.0.0.15' }, '192.168.10.32'));
+  assert.ok(dirCoincide({ ip: '10.0.0.0', wc: '0.0.1.255' }, '10.0.1.200'), '/23');
+  assert.ok(dirCoincide('any', '8.8.8.8'));
+  const acl = [
+    { accion: 'deny', proto: 'tcp', src: 'any', dst: { ip: '10.0.50.10', wc: '0.0.0.0' }, op: { tipo: 'eq', a: 22 } },
+    { accion: 'permit', proto: 'tcp', src: { ip: '192.168.10.0', wc: '0.0.0.255' }, dst: 'any', op: { tipo: 'range', a: 20, b: 443 } },
+  ];
+  const p = (proto, dport, src = '192.168.10.5') => ({ proto, dport, src, dst: '10.0.50.10' });
+  assert.equal(evaluar(acl, p('tcp', 22)), 0, 'el deny de arriba gana aunque la 2 también coincida');
+  assert.equal(evaluar(acl, p('tcp', 443)), 1);
+  assert.equal(evaluar(acl, p('tcp', 8080)), -1, 'fuera del rango: deny implícito');
+  assert.equal(evaluar(acl, p('udp', 53)), -1, 'tcp no coincide con udp');
+  assert.equal(evaluar(acl, p('tcp', 80, '192.168.20.5')), -1);
+  assert.equal(lineaTexto(acl[0], 110), 'access-list 110 deny tcp any host 10.0.50.10 eq 22');
+  assert.equal(lineaTexto({ accion: 'permit', src: { ip: '192.168.10.0', wc: '0.0.0.255' } }, 10), 'access-list 10 permit 192.168.10.0 0.0.0.255');
+});
+
+test('rondas del juego de la unidad 6', () => {
+  const vistas = new Set();
+  for (const { id: nivel } of aclJuego.niveles) {
+    for (let i = 0; i < 400; i++) {
+      const r = aclJuego.generar(nivel);
+      assert.ok(r.opciones.length >= 4 && r.correcta >= 0 && r.correcta < r.opciones.length, nivel);
+      assert.equal(new Set(r.opciones).size, r.opciones.length);
+      vistas.add(r.correcta === r.opciones.length - 1 ? 'implicito' : 'linea');
+    }
+  }
+  assert.deepEqual([...vistas].sort(), ['implicito', 'linea'], 'salen las dos clases de respuesta');
+});
