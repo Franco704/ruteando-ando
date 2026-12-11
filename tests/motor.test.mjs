@@ -513,3 +513,14 @@ test('desafíos de captura: respuestas, variantes y rondas', () => {
     }
   }
 });
+
+import { htmlCuerpo } from '../src/estudio/plantillas.js';
+test('el lab y los juegos entran enteros en su marcador (sin patrones $ de replace)', () => {
+  for (const l of LECCIONES) {
+    const h = htmlCuerpo(l);
+    assert.ok(!h.includes('<!--lab-->') && !h.includes('<!--juegos-->'), `${l.id}: marcador sin reemplazar`);
+    for (const t of ['<h2>Mirada SOC</h2>', '<h2>Para leer más</h2>']) assert.ok(h.split(t).length <= 2, `${l.id}: ${t} repetido`);
+    if (l.lab) assert.ok(h.includes(l.lab.solucion), `${l.id}: solución del lab entera`);
+  }
+});
+

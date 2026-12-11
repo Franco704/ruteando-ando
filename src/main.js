@@ -5,7 +5,7 @@ import { icono } from './iconos.js';
 import { $, esc, norm, irA } from './nucleo.js';
 import { APROBAR, completada, resumen, alCambiarProgreso } from './estudio/progreso.js';
 import { montarCuestionario } from './estudio/cuestionario.js';
-import { htmlLab, htmlTarea, montarTareas } from './estudio/plantillas.js';
+import { htmlCuerpo, htmlTarea, montarTareas } from './estudio/plantillas.js';
 import { montarJuego } from './juegos/marco.js';
 import { JUEGOS } from './juegos/indice.js';
 const rutaActual = () => decodeURIComponent(location.hash.replace(/^#\/?/, ''));
@@ -145,9 +145,7 @@ function vistaLeccion(idx) {
       </header>
       <p class="tldr">${l.tldr}</p>
       <div class="goals"><p>Al terminar vas a poder:</p><ul>${l.goals.map((g) => `<li>${g}</li>`).join('')}</ul></div>
-      <div class="body">${l.body
-        .replace('<!--lab-->', l.lab ? htmlLab(l.lab) : '')
-        .replace('<!--juegos-->', l.juegos?.length ? `<h2>Jugá</h2>${l.juegos.map((j) => `<div class="juego-mount" data-juego="${j}"></div>`).join('')}` : '')}</div>
+      <div class="body">${htmlCuerpo(l)}</div>
       ${l.quiz?.length ? '<section class="check-sec" id="autoevaluacion"><h2>Autoevaluación</h2><p class="sec-lede">Elegí una respuesta: la corrección es inmediata y explica cada caso.</p><div class="quiz-mount"></div></section>' : ''}
       ${l.tarea ? `<section id="tarea">${htmlTarea(l.tarea)}</section>` : ''}
       <section class="sources" id="fuentes"><h2>Fuentes</h2><p class="sec-lede">De dónde sale cada parte de esta lección.</p>

@@ -53,7 +53,15 @@ Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda e
 - [x] **Fase 12**: unidad 11 (5 lecciones, 2 juegos, 2 labs (Packet Tracer y Docker Compose con sudo), tarea de unidad; 37 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 13**: unidad 12 (5 lecciones, 1 juego, 1 lab de containerlab + Ansible con sudo, tarea de unidad; 39 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 14**: integradores N1, N2 y N3, y desafíos de captura, como unidad 13 (4 lecciones, 1 juego con 16 desafíos, 3 labs (Packet Tracer, namespaces con sudo, netlab + FRR con sudo), tarea de unidad; 40 tests; Firefox headless en escritorio y 390 px)
-- [ ] **Fase 15**: revisión global (enlaces, avisos "a verificar", Firefox headless, accesibilidad, móvil)
+- [x] **Fase 15**: revisión global (enlaces, avisos "a verificar", Firefox headless, accesibilidad, móvil); 41 tests
+  - [x] Enlaces internos `#/id` de cuerpo, labs, tareas y quiz: todos existen. `target="_blank"` siempre con `rel="noopener"`
+  - [x] 84 URL externas: 83 responden 200; la guía de campus de Cisco da 403 a clientes automáticos (revisar a mano en el navegador)
+  - [x] Rutas `ref` de las fuentes: todas existen en la carpeta (salvo "externo", Modulando Ando, y una con comodín en `wireshark`)
+  - [x] HTML balanceado, sin `h1` en el contenido, cada lección con "Mirada SOC", unidades con tarea en la última lección, todo juego usado por una lección, labs con `sudo` anotados en "Probar en local"
+  - [x] Avisos "a verificar" (183, 123 sin fuente) cruzados con las listas de abajo: se sumaron gre, vrf-lite y troubleshooting (IOS) y cidr (Linux)
+  - [x] Firefox headless: las 81 lecciones, la portada y una ruta inexistente a 1280 y 390 px, jugando todos los niveles, respondiendo el quiz y abriendo soluciones; sin desborde ni `undefined`. Accesibilidad: imágenes con `alt`, botones y enlaces con nombre, ids únicos, campos con etiqueta, un `h1` por página, títulos sin saltos, tablas con `th`. Búsqueda, tema oscuro y foco de teclado probados
+  - [x] Bug encontrado y corregido: el lab de `zeek` tenía `sort -t$'\t'`, y `String.replace` interpretaba `$'` como "el resto del texto": la segunda mitad del lab aparecía después de "Para leer más". Ahora el cuerpo se arma en `htmlCuerpo` (plantillas.js) con reemplazo por función, y un test lo cubre para todas las lecciones
+  - [ ] Pendiente para el autor: contraste de colores con una herramienta (axe o el inspector de accesibilidad de Firefox), lector de pantalla real, y los labs de "Probar en local" y "A verificar"
 
 ## Unidades
 Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea. Entre paréntesis, el tema del temario CCNA v2.0 y las fuentes principales del INDICE.
@@ -278,6 +286,9 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] ipv4-direcciones: `ip address` con máscara en decimal y `show ip interface brief`
 - [ ] subnetting: el lab VLSM completo, `show ip route connected` y el mensaje de IOS al configurar subredes superpuestas
 - [ ] cidr: `show ip route <destino>` y la ruta a `Null0`
+- [ ] gre: sintaxis IOS del túnel (`interface tunnel`, `tunnel source`, `tunnel destination`, `keepalive`)
+- [ ] vrf-lite: sintaxis IOS (`vrf definition`, `vrf forwarding` borra la IP de la interfaz)
+- [ ] troubleshooting: `debug ip ospf adj`/`hello`, `terminal monitor`, `undebug all`, `show debugging`, `show processes cpu sorted`, `logging buffered`
 - [ ] icmp: símbolos de `ping` de IOS (`!`, `.`, `U`) y `traceroute`
 - [ ] switch-aprende: `show mac address-table` y el tiempo de envejecimiento por defecto
 - [ ] vlan: VLAN nativa, DTP, VTP y los comandos de acceso y trunk
@@ -372,7 +383,8 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] qos: EF = 46 (RFC 3246), AFxy = 8x + 2y (RFC 2597) y la tabla de clases de RFC 4594 (también la del juego y la tarea: SIP en CS3/AF31, datos AF21, backup AF11); `ping -Q 0xb8`, el filtro `ip[1] & 0xfc == 0xb8`; ~90 kbit/s por llamada G.711 (sale de la captura con PPPoE y VLAN)
 - [ ] alta-disponibilidad: BFD (RFC 5880, 5881: puertos 3784/3785, estados, eco); prácticas de WAN redundante; mensajes de syslog de cambio de SSO/BFD/FHRP
 - [ ] zero-trust: que JWT/HS256 sea "firmado y no cifrado" (RFC 7519 no está; sale del código del lab)
-- [ ] troubleshooting: los comandos `debug ip ospf adj`/`hello`, `terminal monitor`, `undebug all`, `show debugging`, `show processes cpu sorted` (Packet Tracer: ¿cuáles tiene?) y `show logging` en FRR
+- [ ] troubleshooting: `show logging` y los `show ip ospf` de FRR (los de IOS están en la lista de Packet Tracer)
+- [ ] cidr: el comando de Linux de la sección de comandos (`man ip-route`)
 - [ ] gestion: nube e infraestructura como código (solo el nombre en el temario)
 - [ ] ansible: conceptos generales (inventario INI, `hosts`, `gather_facts`, `--check --diff`, `ansible-doc`, `ansible-galaxy`, Vault) y la instalación con pip; que el `result[0] contains FULL` del juego sea la sintaxis de `wait_for`
 - [ ] playbooks: `raw`, `debug`, `copy`, `assert`, `register`, `changed_when`, `when`, `failed_when`, `delegate_to`, `lookup('pipe', ...)`

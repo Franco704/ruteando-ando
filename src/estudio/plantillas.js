@@ -26,6 +26,12 @@ ${l.verificacion}
 <details class="solution"><summary>Ver la solución</summary><div class="sol-body"><div class="sol-explain">${l.solucion}</div></div></details>
 ${l.jeremy?.length ? `<div class="note"><p><strong>Para practicar más:</strong> si seguís el curso gratuito de <a href="${JEREMY}" target="_blank" rel="noopener">Jeremy's IT Lab</a>, este tema aparece en ${l.jeremy.map((j) => `${j.curso} ${j.dia} (${j.tema})`).join(', ').replace(/, ([^,]*)$/, ' y $1')}.</p></div>` : ''}`;
 
+// Cuerpo de la lección con el lab y los juegos en sus marcadores. Reemplazo con función: un $' o $& del contenido
+// (comandos de shell) no se interpreta como patrón de reemplazo.
+export const htmlCuerpo = (l) => l.body
+  .replace('<!--lab-->', () => (l.lab ? htmlLab(l.lab) : ''))
+  .replace('<!--juegos-->', () => (l.juegos?.length ? `<h2>Jugá</h2>${l.juegos.map((j) => `<div class="juego-mount" data-juego="${j}"></div>`).join('')}` : ''));
+
 export const htmlTarea = (t) => `
 <h2>Tarea: ${t.titulo}</h2>
 <div class="tarea">
