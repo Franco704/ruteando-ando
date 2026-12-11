@@ -98,7 +98,7 @@ function vistaInicio() {
         <div class="hero-texto">
           <p class="hero-materia">Redes, del cable al SOC</p>
           <h1>Ruteando Ando</h1>
-          <p class="lede">Trece unidades en tres niveles, de direccionamiento y switching a BGP, MPLS y monitoreo. Cada lección sigue el mismo camino: el problema, cómo funciona, una captura real, los comandos, un lab guiado, la mirada del SOC y la RFC. Después, juegos para practicar, una autoevaluación que se corrige sola y una tarea abierta.</p>
+          <p class="lede">Trece unidades en tres niveles, de direccionamiento y switching a BGP, MPLS y monitoreo, y al final tres integradores y desafíos de captura. Cada lección sigue el mismo camino: el problema, cómo funciona, una captura real, los comandos, un lab guiado, la mirada del SOC y la RFC. Después, juegos para practicar, una autoevaluación que se corrige sola y una tarea abierta.</p>
           <div class="hero-acciones"><a class="btn primary" href="#/${LECCIONES[0].id}">Empezar con “${LECCIONES[0].title}”</a></div>
         </div>
       </section>

@@ -47,8 +47,8 @@ test('rondas del juego ARP: opciones válidas y respuesta coherente', () => {
   }
 });
 
-test('temario: 13 unidades, lecciones completas y juegos registrados', () => {
-  assert.equal(UNIDADES.length, 13);
+test('temario: 14 unidades, lecciones completas y juegos registrados', () => {
+  assert.equal(UNIDADES.length, 14);
   for (const l of LECCIONES) {
     assert.ok(UNIDADES.some((u) => u.n === l.unidad), `${l.id}: unidad`);
     assert.ok(l.quiz.length >= 5 && l.quiz.length <= 8, `${l.id}: 5 a 8 preguntas`);
@@ -436,5 +436,80 @@ test('rondas del juego de la unidad 10', () => {
     const r = lspJuego.generar(id);
     assert.equal(new Set(r.opciones).size, r.opciones.length, 'opciones sin repetir');
     assert.ok(r.opciones.length >= 4 && r.correcta >= 0 && r.correcta < r.opciones.length);
+  }
+});
+
+import { enlaces, sobresuscripcion, valorDscp, nombreDscp, byteTos, precedencia, tresCapasJuego, qosJuego } from '../src/juegos/diseno.js';
+import { aplicarEstado, armarEstado, playbookJuego } from '../src/juegos/playbook.js';
+import { DESAFIOS, comprobar, normalizar, desafiosJuego } from '../src/juegos/desafios.js';
+
+test('diseño de campus: cuentas de la guía de Cisco', () => {
+  assert.equal(enlaces(3, false), 3); assert.equal(enlaces(3, true), 6);
+  assert.equal(enlaces(8, false), 28); assert.equal(enlaces(8, true), 16);
+  assert.equal(sobresuscripcion([[12, 10], [36, 1]], [2, 10]), 7.8);   // 156:20
+  assert.equal(sobresuscripcion([[8, 5], [32, 1]], [2, 10]), 3.6);     // 72:20
+  assert.equal(sobresuscripcion([[48, 10], [144, 1]], [4, 10]), 15.6); // 624:40
+  assert.equal(sobresuscripcion([[32, 25]], [2, 40]), 10);             // 800:80
+  assert.equal(sobresuscripcion([[96, 1], [6, 5]], [2, 25]), 2.52);    // la tarea
+});
+
+test('DSCP: nombres, valores, byte DS y precedencia (RFC 2474)', () => {
+  assert.equal(valorDscp('EF'), 46); assert.equal(valorDscp('DF'), 0); assert.equal(valorDscp('CS6'), 48);
+  assert.equal(valorDscp('AF41'), 34); assert.equal(valorDscp('AF31'), 26); assert.equal(valorDscp('AF13'), 14);
+  assert.equal(valorDscp('AF51'), null); assert.equal(valorDscp('CS8'), null);
+  assert.equal(nombreDscp(46), 'EF'); assert.equal(nombreDscp(34), 'AF41'); assert.equal(nombreDscp(5), null);
+  assert.equal(byteTos(46), '0xb8');                                   // como en la captura VoIP
+  assert.equal(precedencia(valorDscp('AF31')), precedencia(valorDscp('CS3'))); // 011010 ≈ 011000
+  for (const n of ['DF', 'EF', 'CS1', 'CS7', 'AF11', 'AF43']) assert.equal(nombreDscp(valorDscp(n)), n);
+});
+
+test('rondas de los juegos de la unidad 11', () => {
+  for (const j of [tresCapasJuego, qosJuego]) for (const { id } of j.niveles) for (let i = 0; i < 400; i++) {
+    const r = j.generar(id);
+    assert.equal(new Set(r.opciones).size, r.opciones.length, `${j.id} ${id}: opciones sin repetir`);
+    assert.ok(r.opciones.length >= 3 && r.correcta >= 0 && r.correcta < r.opciones.length, `${j.id} ${id}: correcta`);
+    assert.ok(!/undefined|NaN/.test(r.html + r.opciones.join() + r.explicacion), `${j.id} ${id}: texto`);
+  }
+});
+
+test('estados de los módulos de recursos (ejemplos de ios_vlans)', () => {
+  const antes = { 10: { nombre: 'ventas', mtu: 1500 }, 20: { nombre: 'voz', mtu: 610 }, 30: { nombre: 'camaras', mtu: 1500 } };
+  const config = [{ id: 20, mtu: 700 }, { id: 50, nombre: 'nueva' }];
+  assert.deepEqual(aplicarEstado(antes, config, 'merged'), { ...antes, 20: { nombre: 'voz', mtu: 700 }, 50: { nombre: 'nueva', mtu: 1500 } });
+  assert.deepEqual(aplicarEstado(antes, config, 'replaced'), { ...antes, 20: { nombre: 'VLAN0020', mtu: 700 }, 50: { nombre: 'nueva', mtu: 1500 } });
+  assert.deepEqual(aplicarEstado(antes, config, 'overridden'), { 20: { nombre: 'VLAN0020', mtu: 700 }, 50: { nombre: 'nueva', mtu: 1500 } });
+  assert.deepEqual(aplicarEstado(antes, config, 'deleted'), { 10: antes[10], 30: antes[30] });
+  assert.deepEqual(aplicarEstado(antes, [], 'deleted'), {});
+  assert.equal(antes[20].mtu, 610, 'no modifica la entrada');
+  for (let i = 0; i < 200; i++) {
+    const { antes: a, config: c, estado, despues } = armarEstado();
+    const iguales = ['merged', 'replaced', 'overridden', 'deleted'].filter((e) => JSON.stringify(aplicarEstado(a, c, e)) === JSON.stringify(despues));
+    assert.ok(iguales.includes(estado) && iguales.length === 1, 'un solo estado posible');
+  }
+});
+
+test('rondas del juego de la unidad 12', () => {
+  for (const { id } of playbookJuego.niveles) for (let i = 0; i < 400; i++) {
+    const r = playbookJuego.generar(id);
+    assert.equal(new Set(r.opciones).size, r.opciones.length, `${id}: opciones sin repetir`);
+    assert.ok(r.opciones.length >= 3 && r.correcta >= 0 && r.correcta < r.opciones.length, `${id}: correcta`);
+    assert.ok(!/undefined|NaN/.test(r.html + r.opciones.join() + r.explicacion), `${id}: texto`);
+  }
+});
+
+test('desafíos de captura: respuestas, variantes y rondas', () => {
+  for (const d of DESAFIOS) for (const r of d.r) assert.ok(comprobar(d, r) && comprobar(d, ` ${r.toUpperCase()} `), `${d.archivo}: ${r}`);
+  const por = (q) => DESAFIOS.find((d) => d.q.includes(q));
+  assert.ok(comprobar(por('raíz'), '00-1C-0E-87-78-00'), 'MAC con guiones');
+  assert.ok(!comprobar(por('fragmento'), '122'), 'el offset va en bytes');
+  assert.ok(comprobar(por('rcode'), 'NXDOMAIN'));
+  assert.equal(normalizar('  Cisco   1601 '), 'cisco 1601');
+  for (const { id } of desafiosJuego.niveles) {
+    assert.ok(DESAFIOS.filter((d) => d.nivel === id).length >= 4, `${id}: al menos 4 desafíos`);
+    for (let i = 0; i < 50; i++) {
+      const r = desafiosJuego.generar(id);
+      assert.ok(r.validar(r.respuesta) && !r.validar('x'), `${id}: valida su respuesta`);
+      assert.ok(!/undefined|NaN/.test(r.html + r.explicacion), `${id}: texto`);
+    }
   }
 });

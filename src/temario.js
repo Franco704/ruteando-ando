@@ -1,4 +1,4 @@
-// Las 13 unidades (ver ruteando-ando-fuentes/INDICE.md) y las lecciones escritas hasta ahora.
+// Las 13 unidades más la de integradores (ver ruteando-ando-fuentes/INDICE.md) y las lecciones escritas hasta ahora.
 // u: color del nivel con que arranca la unidad (p1 = N1, p2 = N2, p3 = N3), reusa los tokens de parcial.
 import { bancoDeTrabajo } from './lecciones/banco-de-trabajo.js';
 import { capas } from './lecciones/capas.js';
@@ -67,6 +67,20 @@ import { ldp } from './lecciones/ldp.js';
 import { vrfLite } from './lecciones/vrf-lite.js';
 import { l3vpn } from './lecciones/l3vpn.js';
 import { vxlanEvpn } from './lecciones/vxlan-evpn.js';
+import { campus } from './lecciones/campus.js';
+import { wlan } from './lecciones/wlan.js';
+import { qos } from './lecciones/qos.js';
+import { altaDisponibilidad } from './lecciones/alta-disponibilidad.js';
+import { zeroTrust } from './lecciones/zero-trust.js';
+import { gestion } from './lecciones/gestion.js';
+import { ansible } from './lecciones/ansible.js';
+import { playbooks } from './lecciones/playbooks.js';
+import { iaOperaciones } from './lecciones/ia-operaciones.js';
+import { troubleshooting } from './lecciones/troubleshooting.js';
+import { integradorN1 } from './lecciones/integrador-n1.js';
+import { integradorN2 } from './lecciones/integrador-n2.js';
+import { integradorN3 } from './lecciones/integrador-n3.js';
+import { desafiosCaptura } from './lecciones/desafios-captura.js';
 
 export const UNIDADES = [
   { n: 0, nivel: 'N1', u: 'p1', title: 'Entorno y capa física', blurb: 'banco de trabajo, capas, medios, virtualización y la CLI de IOS' },
@@ -82,6 +96,7 @@ export const UNIDADES = [
   { n: 10, nivel: 'N3', u: 'p3', title: 'MPLS, VPN L3 y overlays', blurb: 'etiquetas, VRF, VPN BGP/MPLS, VXLAN y EVPN' },
   { n: 11, nivel: 'N3', u: 'p3', title: 'Diseño: campus, WAN, QoS, Zero Trust', blurb: 'jerarquía de campus, DiffServ y arquitectura Zero Trust' },
   { n: 12, nivel: 'N1–N3', u: 'p1', title: 'Operación y automatización', blurb: 'Ansible cisco.ios contra labs de containerlab' },
+  { n: 13, nivel: 'N1–N3', u: 'final', title: 'Integradores y desafíos de captura', blurb: 'una red completa, una investigación SOC, BGP con dos proveedores y preguntas sobre capturas reales' },
 ];
 
 // En el orden de las unidades: es el orden de lectura y de las flechas ← →
@@ -95,6 +110,9 @@ export const LECCIONES = [bancoDeTrabajo, capas, medios, virtualizacion, cliIos,
   wireshark, udp, tcp, conversaciones, capturaGrande,
   nsm, zeek, suricata, tlsDnsCifrado, incidentes,
   sistemasAutonomos, sesionesBgp, mejorRuta, politicas, rpki, flowspec,
-  gre, mpls, ldp, vrfLite, l3vpn, vxlanEvpn];
+  gre, mpls, ldp, vrfLite, l3vpn, vxlanEvpn,
+  campus, wlan, qos, altaDisponibilidad, zeroTrust,
+  gestion, ansible, playbooks, iaOperaciones, troubleshooting,
+  integradorN1, integradorN2, integradorN3, desafiosCaptura];
 export const unidad = (n) => UNIDADES.find((x) => x.n === n);
 export const leccionesDe = (n) => LECCIONES.filter((l) => l.unidad === n);

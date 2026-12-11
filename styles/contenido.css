@@ -244,7 +244,7 @@ details.hint ul { margin: 8px 0 0; font-size: .95rem; }
 .source { border: 1px solid var(--linea); border-radius: var(--r-2); background: var(--superficie); margin-bottom: 10px; font-family: var(--f-ui); }
 .source > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; font-weight: 600; font-size: .95rem; }
 .source > summary::-webkit-details-marker { display: none; }
-.source .host { color: var(--tenue); font-weight: 400; font-size: .84rem; text-align: right; }
+.source .host { color: var(--tenue); font-weight: 400; font-size: .84rem; text-align: right; overflow-wrap: anywhere; }
 .source-body { padding: 0 16px 12px; font-size: .94rem; line-height: 1.55; }
 .source-body ul { padding-left: 1.2em; }
 .done-row { margin: 56px 0 18px; display: flex; gap: 12px; align-items: center; }

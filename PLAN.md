@@ -50,9 +50,9 @@ Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda e
 - [x] **Fase 9**: unidad 8 (5 lecciones, 1 juego, 1 lab con Zeek sin sudo, tarea de unidad; 30 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 10**: unidad 9 (6 lecciones, 1 juego, 1 lab con containerlab + FRR (sudo), tarea de unidad; 32 tests; Firefox headless en escritorio y 390 px)
 - [x] **Fase 11**: unidad 10 (6 lecciones, 1 juego, 2 labs (namespaces y netlab + FRR, los dos con sudo), tarea de unidad; 34 tests; Firefox headless en escritorio y 390 px)
-- [ ] **Fase 12**: unidad 11
-- [ ] **Fase 13**: unidad 12
-- [ ] **Fase 14**: integradores N1, N2 y N3, y desafíos de captura
+- [x] **Fase 12**: unidad 11 (5 lecciones, 2 juegos, 2 labs (Packet Tracer y Docker Compose con sudo), tarea de unidad; 37 tests; Firefox headless en escritorio y 390 px)
+- [x] **Fase 13**: unidad 12 (5 lecciones, 1 juego, 1 lab de containerlab + Ansible con sudo, tarea de unidad; 39 tests; Firefox headless en escritorio y 390 px)
+- [x] **Fase 14**: integradores N1, N2 y N3, y desafíos de captura, como unidad 13 (4 lecciones, 1 juego con 16 desafíos, 3 labs (Packet Tracer, namespaces con sudo, netlab + FRR con sudo), tarea de unidad; 40 tests; Firefox headless en escritorio y 390 px)
 - [ ] **Fase 15**: revisión global (enlaces, avisos "a verificar", Firefox headless, accesibilidad, móvil)
 
 ## Unidades
@@ -181,30 +181,33 @@ Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea
 - [x] Tarea (en `vxlan-evpn`): "Dos clientes con las mismas direcciones sobre un mismo backbone": VRF, RD y RT (con servicio de respaldo compartido), qué sabe P1, pila de etiquetas, aislamiento, elección de tecnología y riesgos
 
 ### Unidad 11: Diseño: campus, WAN, QoS, Zero Trust (N3)
-- [ ] `campus`: diseño jerárquico de campus: acceso, distribución y núcleo (guía Cisco, solo resumir)
-- [ ] `wlan`: principios de wireless: bandas, canales, RF, seguridad e interferencia (CCNA 1.5)
-- [ ] `qos`: QoS, DiffServ y DSCP (RFC 2474, 2475; SA congestion_qos)
-- [ ] `alta-disponibilidad`: stacking, SSO y redundancia en WAN
-- [ ] `zero-trust`: Zero Trust (NIST 800-207)
-- [ ] Juegos: **Clasificá el tráfico** (aplicación → clase y DSCP) · **Diseño en tres capas** (ubicar equipos y funciones)
-- [ ] Lab: QoS en Packet Tracer; `zero-trust-fundamentals` (containerlab, sudo). Jeremy: CCNA Day 47, 58; Anki ENCOR 008 a 010
-- [ ] Tarea: diseño de un campus de tres edificios con QoS para voz
+- [x] `campus`: tres capas, modularidad y dominio de falla, dos o tres capas (N·2 contra N·(N−1)/2), sobresuscripción con los ejemplos de la guía, capa 2 tradicional / acceso ruteado / distribución simplificada / overlay (guía Cisco, solo resumida; sin captura)
+- [x] `wlan`: bandas, canales, CSMA/CA, nodo oculto, RTS/CTS, sondeo y asociación, modelos de controladora, RRM, WPA2/WPA3/OWE/PMF, invitados, AP intrusos (SA §2.7; guía Cisco; captura: traza `carioca_Iphone_association` de Kurose, beacons y asociación 943–971)
+- [x] `qos`: tiempo real y elásticas, IntServ/DiffServ, campo DS, Default/CS/EF/AF, borde e interior, clasificador/medidor/marcador/conformador/descartador, prioridad con límite, WFQ, WRED (RFC 2474, 2475; SA §6.5; captura: llamadas VoIP de The Ultimate PCAP 13040–19525, EF solo desde el proveedor)
+- [x] `alta-disponibilidad`: stack, supervisor redundante, StackWise Virtual, MEC, SSO/NSF, SMU/ISSU/GIR/FSU, HA SSO y N+1 de WLC, WAN redundante, BFD (guía Cisco; NIST §4.1 y §5.2; captura: sesión BFD de The Ultimate PCAP 23630–23637)
+- [x] `zero-trust`: perímetro y movimiento lateral, zona de confianza implícita, siete principios, PE/PA/PEP, planos de control y datos, tres enfoques, migración, amenazas (NIST SP 800-207). Cierra la unidad
+- [x] Juegos: **Diseño en tres capas** (`tres-capas`, en `campus`: fácil función → capa; medio enlaces con y sin núcleo; difícil sobresuscripción) · **Clasificá el tráfico** (`qos-clase`, en `qos`: fácil aplicación → DSCP; medio nombre ↔ valor; difícil byte DS en hex, precedencia y descarte AF). Funciones puras `enlaces`, `sobresuscripcion`, `valorDscp`, `nombreDscp`, `byteTos`, `precedencia` con tests
+- [x] Lab: QoS en Packet Tracer (en `qos`: marcar EF en el borde con una ACL, `priority` en el serial, contadores; Jeremy CCNA Day 46 y 47) y `zero-trust-fundamentals` (en `zero-trust`, Docker Compose, sudo para docker/tcpdump: PEP y PE/PA, JWT, revocación, audit_logs, TLS ausente). Jeremy Day 58 (WLAN) y Anki ENCOR 008/009 recomendados en el texto; SDM (Anki 010) no se trató
+- [x] Tarea (en `zero-trust`): "Un campus de tres edificios con voz que no se corta": capas, sobresuscripción normal y con falla, distribución simplificada, SSID y seguridad, QoS y reserva de voz en el WAN, alta disponibilidad y un primer paso de Zero Trust
 
 ### Unidad 12: Operación y automatización (N1–N3)
-- [ ] `gestion`: enfoques de gestión: por equipo, nube, controlador, automatización (CCNA 5.3)
-- [ ] `ansible`: Ansible y la colección cisco.ios (docs GPL: solo resumir)
-- [ ] `playbooks`: playbooks propios contra containerlab
-- [ ] `ia-operaciones`: IA en operaciones de red y cómo pedirle cosas (CCNA 5.1, 5.2; sin fuente en la carpeta: solo el tema)
-- [ ] `troubleshooting`: método de troubleshooting y debug (ENCOR 013 como práctica)
-- [ ] Juegos: **Completá el playbook** (módulo, parámetros y estado faltantes)
-- [ ] Lab: Ansible contra los routers FRR de un lab de containerlab (sudo)
-- [ ] Tarea: automatizar el respaldo de configuraciones y un control de cumplimiento
+- [x] `gestion`: por equipo, nube, controlador (norte/sur, DNA Center y Prime según la guía de Cisco), automatización, IaC; datos estructurados (gathered/parsed); leer, respaldar, comparar, cambiar (CCNA 5.3; nube e IaC sin fuente)
+- [x] `ansible`: nodo de control, inventario, playbook, network_cli; ios_command, ios_config (backup, save_when, diff_against, intended_config), ios_facts, módulos de recursos y sus 7 estados con el ejemplo de ios_vlans; idempotencia con comandos completos (docs cisco.ios, GPL: solo resumidas)
+- [x] `playbooks`: raw contra FRR (sin Python), register, changed_when, when, delegate_to, assert; PLAY RECAP como "captura"
+- [x] `ia-operaciones`: asistente vs agente, las cuatro partes del pedido, elegir entre pedidos, verificar la salida; mirada SOC con NIST SP 800-207 §5.7 (NPE) e inyección por los datos (CCNA 5.1, 5.2; el resto sin fuente)
+- [x] `troubleshooting`: seis pasos, abajo/arriba/medio/seguir el camino, línea de base; captura: traceroute6 con bucle en la vuelta (CNP3, adaptado); debug acotado en IOS; ejercicios de ospf-basics. Jeremy ENCOR 013 (Debug) recomendado en el texto. Cierra la unidad
+- [x] Juegos: **Completá el playbook** (`playbook`, en `ansible`: fácil módulo, medio parámetro, difícil estado mirando las VLAN antes y después). Funciones puras `aplicarEstado` y `armarEstado` con tests
+- [x] Lab (en `playbooks`): Ansible con `raw` contra los tres FRR de `ospf-basics` (imagen frr-ssh, usuario labshell, puertos 2221–2223): leer, respaldar con `copy` delegado, cambio idempotente con `when`, control con `assert`
+- [x] Tarea (en `troubleshooting`): "Respaldos diarios y un control de cumplimiento" para 40 equipos IOS: inventario y credenciales, respaldo con `backup_options`, cinco reglas con `assert` y `diff_against: startup`, comprobar que no cambia nada, seguridad y uso de los respaldos
 
 ## Fase 14: integradores y desafíos de captura
-- [ ] Integrador N1: red completa en Packet Tracer (unidades 1 a 6). Jeremy: CCNA Mega Lab como práctica extra, solo con enlace
-- [ ] Integrador N2: investigación SOC sobre una captura propia (unidades 7 y 8)
-- [ ] Integrador N3: BGP entre sistemas autónomos con containerlab + FRR (unidades 9 a 11)
-- [ ] Desafíos de captura (una pregunta con respuesta comprobable por captura)
+Se armó como **unidad 13** ("Integradores y desafíos de captura", N1–N3, paleta `final`). El test del temario pasa a 14 unidades y la portada lo menciona.
+- [x] `integrador-n1`: pyme con dos sedes en Packet Tracer: VLSM de 192.168.10.0/24 (50, 25, 20, 5 y 2 hosts), VLAN y trunk, router-on-a-stick, OSPF con `default-information originate`, DHCP en R1 y R2, NAT con sobrecarga, ACL Ventas ↔ Administración, SSH con `access-class`, port security `restrict`. Lab con solución completa (verificar: true). Jeremy: CCNA Mega Lab
+- [x] `integrador-n2`: el estudiante genera su captura (tres namespaces, tráfico normal, `nmap -sS`, ARP con `arping -U` después de apropiarse de 10.0.0.1) y la investiga: panorama, hechos con evidencia, línea de tiempo e informe (sudo, sin-fuente)
+- [x] `integrador-n3`: bgplab `policy/a-locpref-route-map` (MIT) con FRR: encontrar y cortar el tránsito (AS_PATH `^$` de salida), preferencia local de entrada en c2 (la ruta por defecto primero, porque también tiene AS_PATH 65101), captura del ROUTE-REFRESH y los UPDATE con `nsenter` + `tcpdump`, falla del enlace principal (sudo, sin-fuente)
+- [x] `desafios-captura`: método (panorama, filtro, campo, segundo camino) y el juego. Cierra la unidad con la tarea
+- [x] Juego: **Desafíos de captura** (`desafios`, respuesta de texto): 16 preguntas sobre 11 capturas de la wiki de Wireshark (6 fáciles, 6 medias, 4 difíciles), respuestas sacadas con tshark. `normalizar` y `comprobar` con tests (MAC con guiones, mayúsculas, variantes como NXDOMAIN)
+- [x] Tarea (en `desafios-captura`): "Tres desafíos con tus propias capturas" (DHCP, escaneo, ARP): pregunta con una sola respuesta, filtro y campo, segundo camino, explicación y privacidad
 
 **TODO para el autor: generar las capturas propias.** Ninguno de estos comandos está probado acá (necesitan sudo). Guardar los `.pcap` en el repo solo si son tuyos, en `capturas/`.
 
@@ -262,7 +265,11 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] Lab "eBGP entre cuatro routers FRR con containerlab" (`src/lecciones/sesiones-bgp.js`): imagen `frr-ssh:latest` o `frrouting/frr:latest`; nombres `clab-bgp-ebgp-basics-rN`; que `show ip bgp summary` muestre prefijos recibidos; AS_PATH `200 300` y NEXT_HOP 10.1.1.2 en r1; que r1 no tenga 192.168.4.0/24 y lo tenga después de `neighbor 10.1.1.2 allowas-in 1` + `clear ip bgp 10.1.1.2 soft in`; NOTIFICATION y retiro al hacer `neighbor 10.2.2.2 shutdown` en r2
 - [ ] Lab "Un túnel GRE entre dos sucursales con namespaces" (`src/lecciones/gre.js`): sintaxis `ip link add ... netns ... type veth peer name ... netns ...`; que `ip -n sa tunnel add` funcione; MTU 1476 de `gre1`; salida de tcpdump (`GREv0`); que 1448 pase y 1449 falle con `-M do`
 - [ ] Lab "Una VPN de capa 3 con dos clientes en FRR (netlab)" (`src/lecciones/l3vpn.js`): que `netlab up -d frr -p clab` levante vpn-simple con VRF, LDP y VPN en FRR; si hace falta `modprobe mpls_router mpls_iptunnel`; `netlab connect` a FRR (¿vtysh o shell?); `netlab config` y `netlab report`; comandos `show vrf`, `show bgp ipv4 vpn`, `show mpls ldp neighbor`, `show mpls table`; nombre del contenedor e interfaz para tcpdump; que el enlace pe1–pe2 lleve solo la etiqueta VPN
+- [ ] Lab "Verificar en cada pedido" (`src/lecciones/zero-trust.js`, Docker Compose): que `docker compose up -d --build` levante los tres servicios; el one-liner de Python que decodifica el JWT; los mensajes de error después de `/auth/logout` (API: "Invalid or expired token"; identidad: "Session not found or revoked"); `docker exec zt-mongodb mongosh zero_trust --quiet --eval ...` (¿mongosh está en mongo:7.0.14?); que `tcpdump -A` muestre la contraseña y el token en claro
 - [ ] Lab "Una conexión TCP entre dos namespaces" (`src/lecciones/tcp.js`): `nc -l -p 8080` contra `nc -l 8080` (OpenBSD); qué segmentos muestra `tcpdump -n -S`; si el servidor cierra solo con Ctrl+D del cliente; estados en `ss -tan`; RST con seq 0 y ack = ISN + 1; que `iptables` funcione dentro del namespace (o usar `nft`) y los reintentos del SYN (1, 2, 4 s)
+- [ ] Lab "Ansible contra tres routers FRR" (`src/lecciones/playbooks.js`): que `./build-frr-ssh.sh` arme la imagen; SSH como `labshell`/`cisco` a 127.0.0.1:2221–2223 con `sshpass` y `host_key_checking = False`; que `raw` con `sudo vtysh -c ... -c ...` configure; que `copy` con `delegate_to: localhost` escriba en `respaldos/` relativo a la carpeta del playbook; los números del PLAY RECAP de la solución (ok=3 en leer, changed/skipped en syslog); que `log syslog informational` no esté en las configuraciones del lab
+- [ ] Lab "El caso del bridge" (`src/lecciones/integrador-n2.js`): que `arping -U -I vc -c 5 10.0.0.1` anuncie después de `ip -n c addr add 10.0.0.1/32 dev vc`; que b cambie su entrada ARP y el ping final llegue a c; los RST de `nmap -sS`; que el escaneo de `1-1024,8080` encuentre solo el 8080; el campo `arp.duplicate-address-detected`; estados `REJ`/`S0` en `conn.log`; que `zeek-cut` lea de stdin; los tiempos de la línea de tiempo de la solución
+- [ ] Lab "Dos proveedores, una política y una falla" (`src/lecciones/integrador-n3.js`): que `netlab up` levante FRR con la imagen por defecto (y `topology.4-router.yml`); que `netlab connect` entre a vtysh; sintaxis de FRR (`bgp as-path access-list ... seq 5 permit ^$`, `ip prefix-list`, `route-map ... set local-preference`, `neighbor ... route-map ... in/out`, `clear bgp ipv4 unicast ... soft in/out`, `show bgp ipv4 unicast neighbors ... routes/advertised-routes`); que c1 anuncie de entrada rutas de 65101 a x1 (el tránsito); que la interfaz hacia x2 en c2 sea `eth2` y hacia x1 en c1 `eth1`; que `soft in` mande ROUTE-REFRESH; que c2 deje de anunciar por iBGP lo que no usa; el comportamiento al tirar eth1
 
 ## A verificar en Packet Tracer
 - [ ] ARP: comandos de IOS de "Comandos", salida de `show ip arp` de la tarea, configuración de DAI en "Mirada SOC"
@@ -298,6 +305,9 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] acl: rangos de números (1–99, 1300–1999, 100–199, 2000–2699), `access-list`, `ip access-list extended`, líneas numeradas, `remark`, `log`, `ip access-group`, `access-class`, `show access-lists`, `show ip interface`; que el tráfico del propio router no pase por las ACL de salida; operadores `eq/gt/lt/neq/range`
 - [ ] seguridad-l2: el lab completo; port security (`maximum`, `sticky`, `violation` y su comportamiento, err-disabled, `errdisable recovery`), DHCP snooping (`trust`, `limit rate`, `no ip dhcp snooping information option`, `show ip dhcp snooping binding`), DAI (si Packet Tracer lo tiene), `storm-control`; que un servidor de Packet Tracer pueda hacer de DHCP falso
 - [ ] aaa: `aaa new-model`, `tacacs server` / `radius server` (y la sintaxis vieja `-server host`), `aaa authentication login default group tacacs+ local`, `aaa authorization exec`, `aaa accounting commands 15`, `test aaa`
+- [ ] qos: el lab completo (`ip access-list extended`, `class-map`, `match access-group name`, `policy-map`, `set ip dscp ef/default`, `service-policy input` en subinterfaces, `priority 128`, `fair-queue`, `service-policy output` en el serial, `bandwidth 512`, `show policy-map interface`); si el modo Simulation muestra el DSCP/TOS
+- [ ] campus y alta-disponibilidad: `show etherchannel summary`, `show spanning-tree summary`, `show ip route summary`, `show switch`, `show redundancy`, `show stackwise-virtual`, `show bfd neighbors`, `bfd interval ... min_rx ... multiplier`, `bfd all-interfaces` (los de stack, SSO y StackWise Virtual no existen en Packet Tracer)
+- [ ] integrador-n1: el lab completo (subinterfaces con `ip nat inside` y `ip access-group`, `passive-interface default`, `default-information originate`, pools con `dns-server`, `access-class` con ACL nombrada, `port-security violation restrict` y su contador), y que R2 muestre la ruta por defecto como `O*E2`
 - [ ] ipsec: `show crypto ikev2 sa`, `show crypto ipsec sa`, `show crypto session`; la sintaxis de ACL de la tarea (`permit esp`, `established`, `echo-reply`, `unreachable`)
 
 ## A verificar sin Packet Tracer (sin fuente en la carpeta)
@@ -358,6 +368,16 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] ldp: RFC 5036 (puerto 646, 224.0.0.2, quién abre la sesión); comandos de FRR e IOS
 - [ ] vrf-lite: sintaxis IOS (`vrf definition`, `vrf forwarding` borra la IP) y de Linux (`ip link add ... type vrf`, `ip vrf exec`)
 - [ ] l3vpn: comandos de FRR e IOS (`rd`, `route-target both`, `show bgp vpnv4 unicast all`)
+- [ ] wlan: canales 1, 6 y 11 en 2,4 GHz; nombres Wi-Fi 4/5/6; `nmcli dev wifi list`, `iw dev wlan0 link`; que con 802.1X el diálogo EAP aparezca entre la asociación y el EAPOL
+- [ ] qos: EF = 46 (RFC 3246), AFxy = 8x + 2y (RFC 2597) y la tabla de clases de RFC 4594 (también la del juego y la tarea: SIP en CS3/AF31, datos AF21, backup AF11); `ping -Q 0xb8`, el filtro `ip[1] & 0xfc == 0xb8`; ~90 kbit/s por llamada G.711 (sale de la captura con PPPoE y VLAN)
+- [ ] alta-disponibilidad: BFD (RFC 5880, 5881: puertos 3784/3785, estados, eco); prácticas de WAN redundante; mensajes de syslog de cambio de SSO/BFD/FHRP
+- [ ] zero-trust: que JWT/HS256 sea "firmado y no cifrado" (RFC 7519 no está; sale del código del lab)
+- [ ] troubleshooting: los comandos `debug ip ospf adj`/`hello`, `terminal monitor`, `undebug all`, `show debugging`, `show processes cpu sorted` (Packet Tracer: ¿cuáles tiene?) y `show logging` en FRR
+- [ ] gestion: nube e infraestructura como código (solo el nombre en el temario)
+- [ ] ansible: conceptos generales (inventario INI, `hosts`, `gather_facts`, `--check --diff`, `ansible-doc`, `ansible-galaxy`, Vault) y la instalación con pip; que el `result[0] contains FULL` del juego sea la sintaxis de `wait_for`
+- [ ] playbooks: `raw`, `debug`, `copy`, `assert`, `register`, `changed_when`, `when`, `failed_when`, `delegate_to`, `lookup('pipe', ...)`
+- [ ] ia-operaciones: toda la lección salvo NIST §5.7 (el temario solo nombra los temas)
+- [ ] troubleshooting (tarea): `backup_options` con `dir_path` por grupo, `diff_against: startup` como control de "está guardada", `ignore_errors` en el `assert`
 - [ ] vxlan-evpn: RFC 8365 (EVPN sobre VXLAN) y Geneve; comandos de VXLAN en Linux y EVPN en FRR; VXLAN dentro de IPsec o MACsec; en la tarea, que las rutas importadas en una VRF no se reexporten con el RT de esa VRF
 - [ ] captura-grande: `capinfos`, `editcap -A/-B`, `mergecap`, `tshark -z io,phs` e `io,stat`; prácticas de "Mirada SOC" (hipótesis, cadena de custodia)
 
@@ -406,3 +426,8 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - U10: el orden es gre, mpls, ldp, vrf-lite, l3vpn, vxlan-evpn (GRE primero: es el túnel más simple, como pide el índice). La tarea va en `vxlan-evpn` porque el test exige la tarea en la última lección; así puede comparar las tres formas de separar clientes. El juego va en `ldp` porque sus tablas son anuncios de LDP.
 - U10: dos labs. GRE con namespaces no necesita imágenes; la VPN usa netlab (`MPLS/vpn-simple`, MIT) con `-d frr` porque el archivo pide Arista EOS. Los hosts de vpn-simple no repiten direcciones: el mismo direccionamiento se trabaja en la tarea.
 - U10: datos con tshark. mpls-basic: etiqueta 29 de 10.1.2.1 a 10.34.0.1, EXP 0 (ping) y 6 (telnet con DSCP 48), TTL 255 copiado, respuestas sin etiqueta (PHP), RSVP PATH con TTL 254. Ultimate: GRE 20741–20752 (172.16.23.2 ↔ 192.168.47.1, ping de 172.23.11.56 a 192.168.42.11, IP exterior de 84 bytes, keepalive tipo 0x0000); LDP 5–8 (Hello UDP 646, TTL 1) y 960–986 (TCP 646 abierta por .102, Initialization con keepalive 180, Label Mapping con 3 para lo propio y 16–19 para lo demás; cada paquete aparece dos veces); VXLAN 34505–34588 (VNI 7, 148 = 98 + 50, puerto 4789 como origen en la ida). Las etiquetas MPLS de la Ultimate son L2TPv3 sobre MPLS y no se usaron.
+- U12: el lab usa `ansible.builtin.raw` y no una colección de FRR: la imagen frr-ssh no trae Python y en la carpeta no hay documentación de módulos FRR. Así el lab también enseña por qué `changed_when` y `when` hacen falta, y la tarea (equipos IOS) usa los módulos de `cisco.ios` de la lección `ansible`.
+- U12: el juego aplica los estados como en los ejemplos de `ios_vlans`: `replaced` y `overridden` devuelven lo no escrito al valor por defecto (nombre VLANxxxx, MTU 1500); el nivel difícil solo arma casos donde un único estado da ese resultado. La tarea va en `troubleshooting` porque el test la exige en la última lección; une los respaldos con la línea de base del método.
+- U13 (fase 14): los integradores van como lecciones de una unidad 13 para reusar el motor (lab, quiz, progreso, índice) en vez de una sección aparte. El test del temario ahora espera 14 unidades.
+- U13: los desafíos usan capturas de la wiki (enlazadas) porque las capturas propias del TODO de arriba no existen todavía; la tarea de la unidad le pide al estudiante generarlas, y el integrador N2 usa la misma red base (con `nmap -p 1-1024,8080` para que haya un puerto abierto, cosa que el comando del TODO no tiene). Respuestas con tshark: dhcp yiaddr 192.168.0.10, lease 3600; dns netbsd 204.152.190.12, notginh rcode 3; cdp "cisco 1601"; http /download.html; stp raíz 00:1c:0e:87:78:00, costo 4; ipv4frags offset 122 × 8 = 976, ICMP 976 + 432 = 1408; arp-storm 69.76.222.157 (10 peticiones); vlan 32 (221 tramas); bgp AS 65033 y hold 180; mpls etiqueta 29; ospf DR 192.168.170.8.
+- U13: el costo STP 4 del desafío depende de la escala de Cisco, que ya figura como sin fuente en la lección `stp`.

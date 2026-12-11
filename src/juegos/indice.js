@@ -14,5 +14,8 @@ import { protocoloJuego, tcpJuego } from './trafico.js';
 import { triageJuego } from './triage.js';
 import { bgpJuego } from './bgp.js';
 import { lspJuego } from './lsp.js';
+import { tresCapasJuego, qosJuego } from './diseno.js';
+import { playbookJuego } from './playbook.js';
+import { desafiosJuego } from './desafios.js';
 
-export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego, notacionJuego, euiJuego, doraJuego, dnsJuego, aclJuego, protocoloJuego, tcpJuego, triageJuego, bgpJuego, lspJuego].map((j) => [j.id, j]));
+export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego, notacionJuego, euiJuego, doraJuego, dnsJuego, aclJuego, protocoloJuego, tcpJuego, triageJuego, bgpJuego, lspJuego, tresCapasJuego, qosJuego, playbookJuego, desafiosJuego].map((j) => [j.id, j]));
