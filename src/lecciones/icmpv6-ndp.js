@@ -83,6 +83,8 @@ R1# debug ipv6 nd</pre>
 <div class="note verificar"><p>Comandos de IOS a verificar en Packet Tracer.</p></div>
 <div class="note verificar sin-fuente"><p>Comandos de Linux y Windows sin fuente en la carpeta.</p></div>
 
+<!--lab-->
+
 <h2>Mirada SOC</h2>
 <ul>
   <li><strong>El mismo ataque que ARP.</strong> NDP no tiene autenticación: cualquiera en el enlace puede mandar un NA con la bandera O diciendo “la IPv6 del router es mía”. Es el envenenamiento de ARP de la unidad 2, con otro nombre. El hop limit 255 solo frena a los de afuera del enlace.</li>
@@ -95,6 +97,48 @@ R1# debug ipv6 nd</pre>
 <h2>La RFC</h2>
 <p>RFC 4443 define ICMPv6: el formato general (§2.1), los errores Destination Unreachable (§3.1), Packet Too Big (§3.2), Time Exceeded (§3.3) y Parameter Problem (§3.4), y el Echo (§4). RFC 4861 define Neighbor Discovery: los cinco mensajes con hop limit 255 (§4), la validación que descarta los que llegan con otro valor (§6.1 y §7.1), la resolución de direcciones (§7.2), los estados del caché y NUD (§7.3) y el Redirect (§8).</p>
 `,
+  lab: {
+    titulo: 'NDP, DAD y Packet Too Big entre tres namespaces',
+    herramienta: 'Linux (namespaces, tcpdump)',
+    sudo: true,
+    verificar: 'sin-fuente',
+    enunciado: `<p>Armás un host, un router y otro host con IPv6, y mirás en vivo lo de esta lección: la resolución de una dirección con Neighbor Solicitation y Advertisement, un Packet Too Big cuando un paquete no entra en un enlace de 1280 bytes, y una detección de dirección duplicada que falla. Necesitás <code>iproute2</code>, <code>ping</code> y <code>tcpdump</code>.</p>`,
+    topologia: `[ a ] 2001:db8:1::a ── 2001:db8:1::1 [ r ] 2001:db8:2::1 ── 2001:db8:2::b [ b ]
+                     MTU 1500                          MTU 1280`,
+    pasos: [
+      { titulo: 'La red', html: `<pre>for n in a r b; do sudo ip netns add $n; done
+sudo ip link add ar type veth peer name ra
+sudo ip link add rb type veth peer name vb
+sudo ip link set ar netns a; sudo ip link set ra netns r
+sudo ip link set rb netns r; sudo ip link set vb netns b
+sudo ip netns exec r sysctl -qw net.ipv6.conf.all.forwarding=1
+sudo ip -n a -6 addr add 2001:db8:1::a/64 dev ar; sudo ip -n r -6 addr add 2001:db8:1::1/64 dev ra
+sudo ip -n r -6 addr add 2001:db8:2::1/64 dev rb; sudo ip -n b -6 addr add 2001:db8:2::b/64 dev vb
+for d in "a ar" "r ra" "r rb" "b vb"; do set -- $d; sudo ip -n $1 link set $2 up; done
+sudo ip -n r link set rb mtu 1280; sudo ip -n b link set vb mtu 1280
+sudo ip -n a -6 route add default via 2001:db8:1::1
+sudo ip -n b -6 route add default via 2001:db8:2::1</pre>` },
+      { titulo: 'Resolver al vecino', html: `<pre><span class="c"># terminal 1</span>
+sudo ip netns exec a tcpdump -n -i ar icmp6
+<span class="c"># terminal 2</span>
+sudo ip netns exec a ping -c 1 2001:db8:1::1
+sudo ip netns exec a ip -6 neigh show</pre>
+<p>Antes de mirar: ¿a qué dirección va el primer Neighbor Solicitation? Calculá la multicast solicited-node de 2001:db8:1::1.</p>` },
+      { titulo: 'Un paquete que no entra', html: `<pre>sudo ip netns exec a ping -c 2 -s 1400 2001:db8:2::b
+sudo ip netns exec a ip -6 route get 2001:db8:2::b</pre>
+<p>Con la terminal 1 abierta: ¿qué le contesta r al primer ping? ¿Qué cambia en el segundo? ¿Qué agregó el kernel a la ruta?</p>` },
+      { titulo: 'Una dirección duplicada', html: `<pre>sudo ip -n b -6 addr add 2001:db8:2::1/64 dev vb      <span class="c">la misma que tiene r</span>
+sleep 3
+sudo ip -n b -6 addr show dev vb</pre>
+<p>¿Qué estado tiene la dirección nueva? Al terminar: <code>for n in a r b; do sudo ip netns del $n; done</code>.</p>` },
+    ],
+    verificacion: `<pre><span class="c">paso 2: neighbor solicitation a ff02::1:ff00:1, neighbor advertisement de vuelta; en neigh, el router como REACHABLE</span>
+<span class="c">paso 3: packet too big, mtu 1280 de 2001:db8:1::1; el segundo ping sale en dos fragmentos y vuelve; la ruta dice mtu 1280</span>
+<span class="c">paso 4: dadfailed tentative</span></pre>`,
+    solucion: `<p><strong>Paso 2.</strong> La solicited-node se arma con <code>ff02::1:ff</code> y los últimos 24 bits de la dirección: para 2001:db8:1::1 es <code>ff02::1:ff00:1</code>. A esa multicast va el Neighbor Solicitation (“who has 2001:db8:1::1”); r contesta con un Neighbor Advertisement unicast y recién ahí sale el echo. <code>ip -6 neigh</code> muestra la MAC de r, la marca <code>router</code> y el estado <code>REACHABLE</code>. Puede aparecer además un Router Solicitation a <code>ff02::2</code>: es a buscando routers por su cuenta.</p>
+<p><strong>Paso 3.</strong> El primer ping (1400 de datos + 8 de ICMPv6 + 40 de IPv6 = 1448 bytes) no entra en el enlace de 1280. r no fragmenta, porque IPv6 no lo permite en el camino: lo descarta y le manda a a un <strong>Packet Too Big</strong> con <code>mtu 1280</code> (RFC 4443 §3.2). ping lo muestra como un error y ese ping se pierde. El kernel de a guarda el dato en la ruta (<code>mtu 1280</code>, con vencimiento) y el segundo ping lo fragmenta <em>en el origen</em>: dos fragmentos, de 1232 y 176 bytes de datos. Es path MTU discovery funcionando: si un firewall tirara el Packet Too Big, a seguiría mandando 1448 bytes para siempre.</p>
+<p><strong>Paso 4.</strong> Antes de usar una dirección, b manda un Neighbor Solicitation preguntando por ella. r la tiene y contesta: la dirección queda <code>dadfailed tentative</code> y b nunca la usa. Así DAD evita que dos equipos se pisen, siempre que el otro esté prendido y conteste.</p>`,
+  },
   quiz: [
     { q: '¿Qué reemplaza a ARP en IPv6?', o: ['DHCPv6', 'Neighbor Solicitation y Neighbor Advertisement de ICMPv6', 'Router Advertisement', 'Un ARP versión 6'], a: 1,
       e: 'NDP va sobre ICMPv6, dentro de IPv6, y usa multicast en lugar de broadcast.' },
@@ -110,6 +154,8 @@ R1# debug ipv6 nd</pre>
       e: 'Así sabe traceroute que llegó.' },
     { q: '¿Por qué no conviene bloquear todo ICMPv6 en un firewall?', o: ['Porque el ping es obligatorio', 'Porque NDP y Packet Too Big son ICMPv6: sin ellos no anda IPv6', 'Porque ICMPv6 está cifrado', 'No hay problema en bloquearlo'], a: 1,
       e: 'A diferencia de IPv4, en IPv6 ICMP es parte del funcionamiento básico.' },
+    { q: 'Un router IPv6 recibe un paquete de 1448 bytes para un enlace con MTU 1280. ¿Qué hace?', o: ['Lo fragmenta', 'Lo descarta y le manda al origen un Packet Too Big con el MTU 1280', 'Lo manda igual', 'Le baja el hop limit'], a: 1,
+      e: 'En IPv6 solo fragmenta el origen. El Packet Too Big es lo que le permite achicar o fragmentar el siguiente.' },
   ],
   sources: [
     { title: 'RFC 4443, ICMPv6', ref: '30-rfc/rfc4443.txt', url: 'https://www.rfc-editor.org/rfc/rfc4443',

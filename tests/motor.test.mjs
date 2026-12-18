@@ -524,3 +524,73 @@ test('el lab y los juegos entran enteros en su marcador (sin patrones $ de repla
   }
 });
 
+
+import { porTrunk, alRecibir, cruzar, vlanJuego } from '../src/juegos/vlan.js';
+import { cumple, texto, nombrar, filtrosJuego } from '../src/juegos/filtros.js';
+import { diagnosticar, ikeJuego } from '../src/juegos/ike.js';
+import { buscar, vrfJuego } from '../src/juegos/vrf.js';
+
+const rondasValidas = (juego, n = 400) => {
+  for (const { id } of juego.niveles) for (let i = 0; i < n; i++) {
+    const r = juego.generar(id);
+    assert.ok(r.opciones.length >= 4, `${juego.id} ${id}: al menos 4 opciones`);
+    assert.equal(new Set(r.opciones).size, r.opciones.length, `${juego.id} ${id}: sin repetidas`);
+    assert.ok(r.correcta >= 0 && r.correcta < r.opciones.length, `${juego.id} ${id}: la correcta está`);
+  }
+};
+
+test('trunk 802.1Q: nativa sin etiqueta, permitidas y nativas distintas', () => {
+  const t = { nativa: 1, permitidas: [1, 10, 20] };
+  assert.equal(porTrunk(10, t), 10);
+  assert.equal(porTrunk(1, t), 0, 'la nativa va sin etiqueta');
+  assert.equal(porTrunk(30, t), null, 'no permitida: no sale');
+  assert.equal(alRecibir(0, { nativa: 99, permitidas: [10, 99] }), 99, 'sin etiqueta cae en la nativa del que recibe');
+  assert.equal(alRecibir(20, { nativa: 1, permitidas: [1, 10] }), null);
+  assert.deepEqual(cruzar(1, t, { nativa: 99, permitidas: [1, 99] }), { tag: 0, llega: 99 }, 'salto de VLAN por nativas distintas');
+});
+
+test('filtros de Wireshark: ip.addr, puertos por protocolo, ! y &&', () => {
+  const dns = { src: '10.0.0.5', dst: '192.0.2.10', proto: 'udp', sport: 50000, dport: 53, flags: '' };
+  const synack = { src: '192.0.2.10', dst: '10.0.0.5', proto: 'tcp', sport: 443, dport: 50001, flags: 'SA' };
+  assert.ok(cumple({ campo: 'ip.addr', v: '10.0.0.5' }, synack), 'ip.addr mira el destino también');
+  assert.ok(!cumple({ campo: 'tcp.port', v: 53 }, dns), 'tcp.port no ve un DNS por UDP');
+  assert.ok(cumple({ campo: 'udp.port', v: 53 }, dns));
+  assert.ok(cumple({ campo: 'tcp.flags.syn' }, synack), 'el SYN+ACK tiene SYN');
+  assert.ok(!cumple({ campo: 'tcp.dstport', v: 443 }, synack), 'en la vuelta el 443 es el origen');
+  const f = { y: [{ campo: 'ip.addr', v: '10.0.0.5' }, { no: { campo: 'proto', v: 'udp' } }] };
+  assert.ok(cumple(f, synack) && !cumple(f, dns));
+  assert.equal(texto(f), 'ip.addr == 10.0.0.5 && !(udp)');
+  assert.equal(texto({ y: [{ o: [{ campo: 'proto', v: 'tcp' }, { campo: 'proto', v: 'icmp' }] }, { campo: 'ip.src', v: '10.0.0.5' }] }), '(tcp || icmp) && ip.src == 10.0.0.5');
+  assert.equal(nombrar([true, false, true, false]), 'El 1 y el 3');
+  assert.equal(nombrar([false, false, false, false]), 'Ninguno');
+});
+
+test('IKEv2: el primer desacuerdo decide el intercambio (RFC 7296 §1.2)', () => {
+  const n = { ike: 'A', psk: 'k', esp: 'E', local: '10.1.0.0/24', remota: '10.2.0.0/24' };
+  const s = { ...n, local: n.remota, remota: n.local };
+  assert.equal(diagnosticar(n, s), 'ok');
+  assert.equal(diagnosticar(n, s, { bloqueado: true }), 'sin-respuesta');
+  assert.equal(diagnosticar(n, { ...s, ike: 'B', psk: 'x' }), 'init', 'IKE_SA_INIT va antes que IKE_AUTH');
+  assert.equal(diagnosticar(n, { ...s, psk: 'x', esp: 'F' }), 'auth');
+  assert.equal(diagnosticar(n, { ...s, esp: 'F' }), 'child-esp');
+  assert.equal(diagnosticar(n, { ...s, local: '10.2.0.0/16' }), 'child-ts');
+  assert.equal(diagnosticar(n, { ...n }), 'child-ts', 'los selectores tienen que ir en espejo');
+});
+
+test('VRF: se busca solo en la tabla de la interfaz de entrada (RFC 4364 §3.1)', () => {
+  const r = { vrfDe: { eth1: 'A', eth2: 'B' }, tablas: {
+    A: [{ red: '10.0.0.0', p: 24, salto: 'eth1' }], B: [{ red: '10.0.0.0', p: 24, salto: 'eth2' }, { red: '0.0.0.0', p: 0, salto: 'eth0' }],
+    global: [{ red: '0.0.0.0', p: 0, salto: 'eth0' }] } };
+  assert.equal(buscar(r, 'eth1', '10.0.0.5').ruta.salto, 'eth1');
+  assert.equal(buscar(r, 'eth2', '10.0.0.5').ruta.salto, 'eth2', 'misma red, otra VRF');
+  assert.equal(buscar(r, 'eth1', '8.8.8.8').ruta, null, 'A no tiene default: descarta');
+  assert.equal(buscar(r, 'eth0', '10.0.0.5').vrf, 'global');
+});
+
+test('rondas de los juegos nuevos: VLAN, filtros, IKE y VRF', () => {
+  for (const j of [vlanJuego, filtrosJuego, ikeJuego, vrfJuego]) rondasValidas(j);
+  // En difícil del juego de VLAN aparece el salto por nativas distintas
+  let salto = false;
+  for (let i = 0; i < 300 && !salto; i++) salto = vlanJuego.generar('dificil').explicacion.includes('no coinciden');
+  assert.ok(salto);
+});

@@ -59,6 +59,8 @@ SW1# clear mac address-table dynamic</pre>
 
 <!--juegos-->
 
+<!--lab-->
+
 <h2>Mirada SOC</h2>
 <ul>
   <li><strong>Desborde de la tabla MAC.</strong> La tabla tiene un tamaño fijo, de unas decenas de entradas en switches baratos a decenas de miles en los grandes. Un equipo que manda miles de tramas con MAC de origen al azar la llena; desde ahí, el switch no puede aprender a nadie nuevo e inunda lo que va hacia ellos. El atacante empieza a recibir tráfico ajeno: el switch se porta como un hub.</li>
@@ -71,6 +73,51 @@ SW1# clear mac address-table dynamic</pre>
 <p>No hay RFC: el aprendizaje de los switches es del estándar IEEE 802.1D, que no está en la carpeta. CNP3, en <em>Ethernet Switches</em>, da el algoritmo en Python, el ejemplo del bucle de tres switches y la nota de seguridad sobre hubs, switches y la tabla MAC.</p>
 `,
   juegos: ['switch-aprende'],
+  lab: {
+    titulo: 'Un switch de Linux que aprende, olvida e inunda',
+    herramienta: 'Linux: namespaces',
+    sudo: true,
+    verificar: 'sin-fuente',
+    enunciado: `<p>Armás un switch con un <em>bridge</em> de Linux y tres PC. Mirás cómo llena la tabla con el origen de cada trama, le bajás el tiempo de envejecimiento y cazás el momento en que una trama a un destino que ya no conoce se inunda a la PC que no tenía nada que ver. Necesitás <code>iproute2</code> (con <code>bridge</code>) y <code>tcpdump</code>.</p>`,
+    topologia: `            [ sw: br0 ]
+           p1    p2    p3
+           │     │     │
+  [ h1 .1 ] [ h2 .2 ] [ h3 .3 ]   10.30.0.0/24`,
+    pasos: [
+      { titulo: 'El switch y las tres PC', html: `<pre>for n in sw h1 h2 h3; do sudo ip netns add $n; done
+for n in sw h1 h2 h3; do sudo ip netns exec $n sysctl -qw net.ipv6.conf.all.disable_ipv6=1 net.ipv6.conf.default.disable_ipv6=1; done
+sudo ip -n sw link add br0 type bridge
+for i in 1 2 3; do
+  sudo ip link add p$i type veth peer name e$i
+  sudo ip link set p$i netns sw; sudo ip link set e$i netns h$i
+  sudo ip -n sw link set p$i master br0; sudo ip -n sw link set p$i up
+  sudo ip -n h$i addr add 10.30.0.$i/24 dev e$i; sudo ip -n h$i link set e$i up
+done
+sudo ip -n sw link set br0 up
+sudo ip netns exec sw bridge fdb show br br0 | grep -v permanent</pre>
+<p>IPv6 queda apagado para que las PC no manden nada por su cuenta y la tabla solo cambie con lo que vos hagas. ¿Qué muestra la tabla al principio?</p>` },
+      { titulo: 'Aprender', html: `<pre>sudo ip netns exec h1 ping -c 1 10.30.0.2
+sudo ip netns exec sw bridge -s fdb show br br0 | grep -v permanent</pre>
+<p>Antes de mirar: ¿cuántas MAC aprendió y en qué puertos? ¿Aparece h3?</p>` },
+      { titulo: 'Olvidar', html: `<pre>sudo ip -n sw link set br0 type bridge ageing_time 500   <span class="c">en centésimas: 5 segundos</span>
+sleep 15
+sudo ip netns exec sw bridge fdb show br br0 | grep -v permanent
+sudo ip netns exec h1 ip neigh show</pre>
+<p>Compará: ¿qué olvidó el switch y qué sigue recordando h1 en su caché ARP?</p>` },
+      { titulo: 'Inundar', html: `<pre><span class="c"># terminal 1: la PC que no participa</span>
+sudo ip netns exec h3 tcpdump -n -e -i e3 icmp
+<span class="c"># terminal 2</span>
+sudo ip netns exec h1 ping -c 1 10.30.0.2</pre>
+<p>¿Ve h3 el ping de h1 a h2? Mirá la MAC de destino. Probá de nuevo enseguida: ¿y ahora? Al terminar: <code>for n in sw h1 h2 h3; do sudo ip netns del $n; done</code>.</p>` },
+    ],
+    verificacion: `<pre><span class="c">paso 1: ninguna entrada aprendida</span>
+<span class="c">paso 2: dos entradas, la MAC de h1 en p1 y la de h2 en p2; h3 no aparece</span>
+<span class="c">paso 3: la tabla del switch vacía; h1 sigue teniendo la MAC de h2 en su caché ARP</span>
+<span class="c">paso 4: h3 ve el echo request con la MAC de h2 como destino; en el segundo ping, ya no</span></pre>`,
+    solucion: `<p><strong>Paso 2.</strong> El switch aprende del <em>origen</em> de cada trama: la petición ARP de h1 (broadcast, que llega a todos) le enseña dónde está h1, y la respuesta de h2 dónde está h2. h3 no mandó nada, así que no aparece aunque haya recibido el broadcast. <code>used</code> dice hace cuántos segundos se usó cada entrada.</p>
+<p><strong>Paso 3.</strong> Pasado el envejecimiento (y la limpieza periódica del kernel, unos segundos más) el switch borra las entradas que nadie renovó. h1, en cambio, sigue con la MAC de h2 en su caché ARP: las dos tablas envejecen por separado.</p>
+<p><strong>Paso 4.</strong> h1 manda el ping directo a la MAC de h2, sin preguntar por ARP. El switch no sabe dónde está esa MAC y hace lo que dice el algoritmo: <strong>inunda</strong> por todos los puertos menos el de entrada. Por eso h3 ve una trama que no es para él. La respuesta de h2 le vuelve a enseñar todo, y el segundo ping ya no llega a h3. Si en lugar de esperar alguien llena la tabla con MAC falsas, el switch inunda todo el tiempo: es el ataque de la Mirada SOC.</p>`,
+  },
   quiz: [
     { q: '¿Qué dirección mira el switch para aprender?', o: ['La MAC de destino', 'La MAC de origen', 'La IP de origen', 'La IP de destino'], a: 1,
       e: 'Aprende que la MAC de origen está en el puerto por donde entró la trama.' },
@@ -84,6 +131,8 @@ SW1# clear mac address-table dynamic</pre>
       e: 'El switch manda ese tráfico solo a los puertos de los extremos. Por eso en arp-storm.pcap hay peticiones y no respuestas.' },
     { q: '¿Qué logra un atacante que desborda la tabla MAC?', o: ['Apagar el switch', 'Que el switch inunde el tráfico hacia equipos que no puede aprender, y recibir tráfico ajeno', 'Cambiar las VLAN', 'Romper el CRC'], a: 1,
       e: 'Con la tabla llena el switch se comporta como un hub para lo nuevo.' },
+    { q: 'En un bridge de Linux, la tabla MAC del switch ya olvidó a h2, pero la caché ARP de h1 todavía tiene su MAC. h1 le hace ping a h2. ¿Qué pasa?', o: ['El ping falla', 'El switch inunda la trama por todos los puertos menos el de entrada, y la respuesta de h2 le vuelve a enseñar dónde está', 'El switch manda un ARP', 'h1 manda un broadcast'], a: 1,
+      e: 'Las dos tablas envejecen por separado. Destino desconocido para el switch: inunda.' },
   ],
   sources: [
     { title: 'O. Bonaventure, CNP3, Ethernet Switches', ref: '10-libros/cnp3-bonaventure/protocols_ethernet.md', url: 'https://www.computer-networking.info/',

@@ -46,6 +46,16 @@ export const especiales = {
 </table></div>
 <div class="note verificar sin-fuente"><p>Que 100.64.0.0/10 se use para el NAT a gran escala de los proveedores viene de la RFC 6598, que no está en la carpeta: la RFC 6890 solo lo nombra como espacio compartido.</p></div>
 <p>Afuera de este registro queda <code>224.0.0.0/4</code>, el multicast (la vieja clase D): no es una dirección de un host sino de un grupo.</p>
+
+<h3>Multicast e IGMP</h3>
+<p>Peterson y Davie lo explican así: una dirección multicast nombra a un <strong>grupo</strong>, no a un equipo. Quien manda, manda <em>una sola copia</em> a la dirección del grupo; los routers la duplican solo donde el camino se abre hacia varios miembros. Comparado con mandar una copia unicast a cada receptor, se ahorra tráfico repetido en los mismos enlaces, sobre todo cerca del emisor. Cualquiera puede mandar a un grupo, sea miembro o no.</p>
+<ul>
+  <li><strong>Entrar y salir.</strong> Un equipo le avisa a su router local que quiere recibir un grupo, o que ya no, con <strong>IGMP</strong> en IPv4 (en IPv6, MLD). Como un equipo puede colgarse sin avisar que se va, el router <strong>pregunta cada tanto</strong> quién sigue interesado. RFC 1122 ubica a IGMP como un protocolo entre los equipos y los routers de una misma red.</li>
+  <li><strong>De IP a Ethernet.</strong> Una dirección multicast IPv4 tiene 28 bits propios; una MAC multicast de Ethernet, solo 23. Se copian los 23 bits de abajo y se pierden 5: <strong>32 grupos IP comparten cada MAC</strong>. Un equipo que se une a un grupo puede recibir tramas de otros 31 y tiene que mirar la cabecera IP para descartarlas. Algunos switches reconocen las tramas que nadie pidió en un puerto y no las mandan.</li>
+  <li><strong>Desde una fuente.</strong> En el modelo original (ASM) cualquiera manda al grupo; en <strong>SSM</strong> el receptor pide un grupo <em>y</em> un emisor, y solo recibe lo de ese emisor. Una radio por Internet encaja en SSM.</li>
+</ul>
+<p>Los grupos de <code>224.0.0.0/24</code> son de la red local, y varias lecciones los usan: <code>224.0.0.5</code> son todos los routers OSPF (RFC 2328), <code>224.0.0.18</code> los de VRRP (RFC 5798) y <code>224.0.0.2</code> todos los routers del segmento, donde HSRP manda sus mensajes con TTL 1 (RFC 2281). En The Ultimate PCAP aparecen los tres entre las conversaciones, junto con 57 tramas IGMP.</p>
+<div class="note verificar sin-fuente"><p>Los nombres IGMP snooping (el switch que escucha IGMP para saber en qué puertos hay miembros), PIM (el ruteo multicast entre routers) y los detalles de los mensajes de IGMP no tienen fuente en la carpeta más allá de Systems Approach §4.3, que describe PIM.</p></div>
 <div class="note tip"><p><strong>Regla práctica para el diagnóstico:</strong> si un equipo tiene <code>169.254.x.x</code>, no es un problema de IP sino de DHCP. Si tiene <code>0.0.0.0</code>, todavía no consiguió nada. Si su gateway es una dirección pública y él tiene una privada, alguien escribió mal algo.</p></div>
 
 <h2>La captura: ¿qué direcciones son?</h2>
@@ -67,7 +77,9 @@ $ ip -4 addr show | grep 169.254   <span class="c">¿alguna interfaz se autoconf
 <p>Filtros de Wireshark para encontrar lo que no debería estar en un enlace hacia Internet:</p>
 <pre>ip.addr == 10.0.0.0/8 || ip.addr == 172.16.0.0/12 || ip.addr == 192.168.0.0/16
 ip.src == 169.254.0.0/16
-ip.dst == 255.255.255.255</pre>
+ip.dst == 255.255.255.255
+igmp                                  <span class="c">altas, bajas y preguntas de grupos</span>
+ip.dst == 224.0.0.0/4                 <span class="c">todo el multicast IPv4</span></pre>
 
 <h2>Mirada SOC</h2>
 <ul>
@@ -102,12 +114,20 @@ ip.dst == 255.255.255.255</pre>
       e: 'Es el “Shared Address Space” de la RFC 6890: reenviable pero no global, pensado para la red del proveedor detrás de su NAT.' },
     { q: 'La captura ipv4frags.pcap usa 2.1.1.1 y 2.1.1.2 en un laboratorio. ¿Qué problema tiene?', o: ['Ninguno: son privadas', 'Son direcciones públicas de otra organización; si ese laboratorio se conecta, choca con ellas', 'Son loopback', 'Son de broadcast'], a: 1,
       e: '2.0.0.0/8 no es un bloque especial. Para laboratorios y ejemplos están las privadas o las de documentación.' },
+    { q: 'Un equipo se une al grupo 239.1.1.1. ¿Por qué puede recibir tramas de otros grupos?', o: ['Por un error de IGMP', 'Porque la MAC multicast solo lleva 23 de los 28 bits del grupo: 32 grupos IP comparten cada MAC', 'Porque el router no filtra', 'Porque es broadcast'], a: 1,
+      e: 'La placa acepta la MAC del grupo, y la cabecera IP decide si de verdad era para ese grupo.' },
   ],
   sources: [
     { title: 'RFC 1918, Address Allocation for Private Internets', ref: '30-rfc/rfc1918.txt', url: 'https://www.rfc-editor.org/rfc/rfc1918',
       points: ['§2 Motivation: las tres categorías de hosts.', '§3 Private Address Space: los tres bloques y las reglas de no propagar, filtrar y no filtrar referencias.', '§4 Advantages and Disadvantages: el costo de renumerar.', 'Resumido con palabras propias.'] },
     { title: 'RFC 6890, Special-Purpose IP Address Registries', ref: '30-rfc/rfc6890.txt', url: 'https://www.rfc-editor.org/rfc/rfc6890',
       points: ['§2.2.1: definición de los atributos (reenviable, global).', '§2.2.2: tabla de bloques IPv4 de uso especial.', 'Resumido con palabras propias.'] },
+    { title: 'L. Peterson y B. Davie, Computer Networks: A Systems Approach', ref: '10-libros/systems-approach/scaling_multicast.md', url: 'https://book.systemsapproach.org/scaling/multicast.html',
+      points: ['§4.3: grupos, una sola copia, IGMP y MLD, el router que pregunta, ASM y SSM.', '§4.3.1: 28 bits contra 23, 32 grupos por MAC, switches que descartan lo que nadie pidió. Licencia CC BY 4.0.'] },
+    { title: 'RFC 1122, RFC 2328, RFC 5798 y RFC 2281', ref: '30-rfc/rfc1122.txt, rfc2328.txt, rfc5798.txt, rfc2281.txt', url: 'https://www.rfc-editor.org/',
+      points: ['RFC 1122 §3.2.3: IGMP entre equipos y routers de una red.', 'Grupos 224.0.0.5 (OSPF), 224.0.0.18 (VRRP) y 224.0.0.2 (HSRP, TTL 1).'] },
+    { title: 'J. Weber, The Ultimate PCAP', ref: '40-trafico/muestras/The-Ultimate-PCAP.pcapng.md', url: 'https://weberblog.net/the-ultimate-pcap/',
+      points: ['Jerarquía de protocolos (25 + 32 tramas IGMP) y conversaciones IPv4 hacia 224.0.0.2, 224.0.0.5 y 224.0.0.18.'] },
     { title: 'Capturas ipv4frags.pcap y arp-storm.pcap (wiki de Wireshark)', ref: '40-trafico/muestras/ipv4frags.md y arp-storm.md', url: 'https://wiki.wireshark.org/SampleCaptures',
       points: ['Direcciones de origen y destino de las fichas.'] },
     { title: 'J. Kurose y K. Ross, Wireshark Lab: IP v9', ref: '40-trafico/kurose-labs/Wireshark_IP_v9.md', url: 'https://gaia.cs.umass.edu/kurose_ross/wireshark.php',

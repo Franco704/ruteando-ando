@@ -1,4 +1,4 @@
-// Unidad 11, lección 5 (cierra la unidad y lleva la tarea). NIST SP 800-207 resumida: §2 (definición, zona de confianza
+// Unidad 11, lección 6 (cierra la unidad y lleva la tarea). NIST SP 800-207 resumida: §2 (definición, zona de confianza
 // implícita, PDP/PEP), §2.1 (siete principios), §2.2 (supuestos de red), §3 (PE, PA, PEP, fuentes de datos, planos de
 // control y de datos), §3.1 (identidad, microsegmentación, perímetro definido por software), §3.4.1 (requisitos de red),
 // §5 (amenazas) y §7 (migración). Lab: zero-trust-fundamentals de containerlab-free-labs (MIT; pasos propios, leídos del

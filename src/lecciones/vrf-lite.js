@@ -62,6 +62,8 @@ R1# ping vrf CAJAS 10.0.0.5</pre>
 <div class="note verificar"><p>La sintaxis de VRF en IOS (y que <code>vrf forwarding</code> borre la IP que ya tenía la interfaz) no tiene fuente en la carpeta: comprobala en Packet Tracer o en el mazo Anki 038 (VRF-lite) del curso ENCOR de Jeremy’s IT Lab.</p></div>
 <div class="note verificar sin-fuente"><p>Los comandos de VRF de Linux no tienen fuente en la carpeta.</p></div>
 
+<!--juegos-->
+
 <h2>Mirada SOC</h2>
 <ul>
   <li><strong>Segmentar es una VRF, no una ACL.</strong> Una ACL mal escrita deja pasar algo; una VRF sin ruta hacia la otra no tiene por dónde. Para separar redes de distinta sensibilidad (pagos, OT, invitados), la VRF da una garantía más fuerte, y el route leaking queda como la lista corta de excepciones a revisar.</li>
@@ -76,6 +78,7 @@ R1# ping vrf CAJAS 10.0.0.5</pre>
   <li>Para practicar con routers reales: <code>VRF/vrf-lite-routers</code> de <a href="https://github.com/ipspace/netlab-examples" target="_blank" rel="noopener">netlab-examples</a> (dos VRF con OSPF y BGP entre CE y PE).</li>
 </ul>
 `,
+  juegos: ['vrf'],
   quiz: [
     { q: '¿Cómo decide un router con VRF en qué tabla buscar un paquete?', o: ['Por la IP de destino', 'Por la interfaz por la que entró: cada interfaz pertenece a una VRF', 'Por el puerto TCP', 'Al azar'], a: 1,
       e: 'RFC 4364 §3.1.' },

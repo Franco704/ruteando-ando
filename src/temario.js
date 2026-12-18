@@ -54,6 +54,8 @@ import { nsm } from './lecciones/nsm.js';
 import { zeek } from './lecciones/zeek.js';
 import { suricata } from './lecciones/suricata.js';
 import { tlsDnsCifrado } from './lecciones/tls-dns-cifrado.js';
+import { netflow } from './lecciones/netflow.js';
+import { securityOnion } from './lecciones/security-onion.js';
 import { incidentes } from './lecciones/incidentes.js';
 import { sistemasAutonomos } from './lecciones/sistemas-autonomos.js';
 import { sesionesBgp } from './lecciones/sesiones-bgp.js';
@@ -71,6 +73,7 @@ import { campus } from './lecciones/campus.js';
 import { wlan } from './lecciones/wlan.js';
 import { qos } from './lecciones/qos.js';
 import { altaDisponibilidad } from './lecciones/alta-disponibilidad.js';
+import { wan } from './lecciones/wan.js';
 import { zeroTrust } from './lecciones/zero-trust.js';
 import { gestion } from './lecciones/gestion.js';
 import { ansible } from './lecciones/ansible.js';
@@ -91,10 +94,10 @@ export const UNIDADES = [
   { n: 5, nivel: 'N1', u: 'p1', title: 'Servicios: DHCP, DNS, NAT, NTP, SNMP, Syslog', blurb: 'lo que hace andar una red todos los días' },
   { n: 6, nivel: 'N1–N2', u: 'p1', title: 'Seguridad de la red: ACL, L2, AAA, IPsec', blurb: 'filtrado, protecciones de capa 2, RADIUS/TACACS+ y túneles' },
   { n: 7, nivel: 'N1–N2', u: 'p1', title: 'Captura y análisis de tráfico', blurb: 'Wireshark, filtros, TCP y UDP de cerca' },
-  { n: 8, nivel: 'N2', u: 'p2', title: 'Monitoreo y detección (NSM, SOC)', blurb: 'Zeek, Suricata, Security Onion y respuesta a incidentes' },
+  { n: 8, nivel: 'N2', u: 'p2', title: 'Monitoreo y detección (NSM, SOC)', blurb: 'Zeek, Suricata, flujos NetFlow, Security Onion y respuesta a incidentes' },
   { n: 9, nivel: 'N3', u: 'p3', title: 'BGP y routing de Internet', blurb: 'sesiones, atributos, políticas y RPKI' },
   { n: 10, nivel: 'N3', u: 'p3', title: 'MPLS, VPN L3 y overlays', blurb: 'etiquetas, VRF, VPN BGP/MPLS, VXLAN y EVPN' },
-  { n: 11, nivel: 'N3', u: 'p3', title: 'Diseño: campus, WAN, QoS, Zero Trust', blurb: 'jerarquía de campus, DiffServ y arquitectura Zero Trust' },
+  { n: 11, nivel: 'N3', u: 'p3', title: 'Diseño: campus, WAN, QoS, Zero Trust', blurb: 'jerarquía de campus, DiffServ, WAN con DMVPN y SD-WAN, y arquitectura Zero Trust' },
   { n: 12, nivel: 'N1–N3', u: 'p1', title: 'Operación y automatización', blurb: 'Ansible cisco.ios contra labs de containerlab' },
   { n: 13, nivel: 'N1–N3', u: 'final', title: 'Integradores y desafíos de captura', blurb: 'una red completa, una investigación SOC, BGP con dos proveedores y preguntas sobre capturas reales' },
 ];
@@ -108,10 +111,10 @@ export const LECCIONES = [bancoDeTrabajo, capas, medios, virtualizacion, cliIos,
   dhcp, dns, ntp, snmp, syslog, transferencia, nat,
   firewall, acl, seguridadL2, aaa, ipsec,
   wireshark, udp, tcp, conversaciones, capturaGrande,
-  nsm, zeek, suricata, tlsDnsCifrado, incidentes,
+  nsm, zeek, suricata, tlsDnsCifrado, netflow, securityOnion, incidentes,
   sistemasAutonomos, sesionesBgp, mejorRuta, politicas, rpki, flowspec,
   gre, mpls, ldp, vrfLite, l3vpn, vxlanEvpn,
-  campus, wlan, qos, altaDisponibilidad, zeroTrust,
+  campus, wlan, qos, altaDisponibilidad, wan, zeroTrust,
   gestion, ansible, playbooks, iaOperaciones, troubleshooting,
   integradorN1, integradorN2, integradorN3, desafiosCaptura];
 export const unidad = (n) => UNIDADES.find((x) => x.n === n);

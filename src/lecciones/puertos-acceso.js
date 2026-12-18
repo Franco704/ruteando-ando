@@ -16,7 +16,7 @@ export const puertosAcceso = {
 <h2>El problema</h2>
 <p>En las lecciones anteriores los puertos tenían dos sabores: acceso o trunk. En una oficina real, del otro lado del cable hay una PC, una impresora, una cámara, un teléfono con una PC enchufada atrás, un access point o un servidor con diez máquinas virtuales. Configurar todos igual es invitar a que algo no ande… o a que ande demasiado.</p>
 
-<div class="note verificar"><p>Esta lección no tiene fuente en la carpeta más allá de la lista de casos del temario CCNA (2.2): VLAN de voz, PoE, modos de los AP y comandos quedan a verificar en Packet Tracer.</p></div>
+<div class="note verificar"><p>Los casos salen del temario CCNA (2.2), y lo de PoE y los AP con controlador, de la guía de diseño de campus de Cisco. La VLAN de voz y los comandos quedan a verificar en Packet Tracer.</p></div>
 
 <h2>Cómo funciona</h2>
 <div class="table-wrap"><table>
@@ -33,6 +33,9 @@ export const puertosAcceso = {
 
 <h3>PoE</h3>
 <p><strong>Power over Ethernet</strong>: el switch manda electricidad por el mismo par trenzado. Así un teléfono, un AP o una cámara no necesitan enchufe. El switch tiene un <strong>presupuesto de potencia</strong> total; si se lo pasa, deja sin energía a algún puerto. Antes de sumar veinte cámaras a un switch hay que hacer la cuenta.</p>
+<p>No todo PoE es igual. La guía de campus de Cisco nombra los escalones: PoE+, y los dos tipos de 802.3bt (UPOE, tipo 3, y UPOE+, tipo 4), hasta <strong>90 W por puerto</strong>, porque los AP Wi-Fi 6, las cámaras y hasta la iluminación piden cada vez más. Pide también <em>PoE perpetuo</em>: que el switch siga alimentando los puertos mientras se actualiza o se reinicia, para que una actualización no apague todos los teléfonos y cámaras del piso.</p>
+<h3>Los AP y el controlador</h3>
+<p>La guía describe dos modelos. En el <strong>centralizado</strong> (<em>local mode</em>), el controlador está en el mismo sitio y el tráfico de los clientes viaja en un túnel CAPWAP del AP al controlador: al switch le alcanza un puerto de acceso para el AP. En <strong>FlexConnect</strong> con conmutación local, pensado para sucursales, el AP saca el tráfico de los clientes por su propio cable, con un <strong>trunk 802.1Q</strong> que separa cada red inalámbrica en su VLAN; la VLAN nativa de ese trunk lleva el CAPWAP hacia el controlador remoto.</p>
 
 <h3>El puerto que nadie usa</h3>
 <p>Un puerto sin nada conectado conviene dejarlo <strong>apagado</strong> y en una VLAN sin uso, no en la de usuarios: así, quien se enchufe en una boca libre de una sala de reuniones no aparece dentro de la red.</p>
@@ -75,6 +78,10 @@ SW1(config-if-range)# shutdown</pre>
       e: 'Una boca libre y activa en la VLAN de usuarios es una entrada para cualquiera que se enchufe.' },
     { q: '¿Por qué conviene poner los equipos IoT en su propia VLAN?', o: ['Porque son más rápidos', 'Porque suelen tener software viejo: aislados, un equipo comprometido no llega al resto', 'Porque no tienen MAC', 'Porque no soportan IPv4'], a: 1,
       e: 'Y el router entre VLAN deja que hablen solo con lo que necesitan.' },
+    { q: 'Un AP de una sucursal trabaja en FlexConnect con conmutación local y publica tres redes inalámbricas. ¿Cómo va su puerto?', o: ['Acceso en la VLAN de usuarios', 'Trunk 802.1Q con las VLAN de las tres redes; la nativa lleva el CAPWAP al controlador', 'Apagado', 'Con VLAN de voz'], a: 1,
+      e: 'En conmutación local el AP saca el tráfico por su cable, separado por VLAN. En modo centralizado alcanzaría un puerto de acceso.' },
+    { q: 'Vas a actualizar el software de un switch de acceso lleno de teléfonos y cámaras. ¿Qué característica evita que se apaguen?', o: ['PortFast', 'PoE perpetuo: el switch sigue alimentando los puertos durante el reinicio', 'BPDU guard', 'La VLAN de voz'], a: 1,
+      e: 'La guía de campus de Cisco lo pide para que una actualización no deje a oscuras a todo el piso.' },
   ],
   tarea: {
     titulo: 'La red se cae cada vez que alguien enchufa algo',
@@ -120,6 +127,8 @@ Default Gateway  . : 192.168.10.1</pre>
 <p><strong>Diseño.</strong> La raíz de la VLAN 10 es SW3 solo porque tiene la MAC más baja (las dos prioridades son 32768 + 10 = 32778). El tráfico entre SW2 y el router, que cuelga de SW1, puede dar una vuelta por SW3. Fijar <code>spanning-tree vlan 10,20 root primary</code> en SW1 y <code>root secondary</code> en otro switch de distribución.</p>`,
   },
   sources: [
+    { title: 'Cisco, Campus LAN and Wireless LAN Design Guide', ref: '60-semisenior/diseno/cisco-campus-lan-wlan-design-guide.md',
+      points: ['PoE hasta 90 W por puerto, PoE perpetuo, PoE+, UPOE y UPOE+ (802.3bt tipos 3 y 4).', 'Modelos de WLAN: centralizado (local mode) y FlexConnect con conmutación local por trunk 802.1Q, CAPWAP en la VLAN nativa. © Cisco, resumida.'] },
     { title: 'Cisco, CCNA 200-301 v2.0 Exam Topics', ref: '20-ccna/temario-ccna-v2.0.md',
       points: ['2.2 Configure Layer 2 switch port attributes for edge-host connectivity: escritorio, impresoras e IoT; AP autónomos y con controlador; teléfonos IP; hosts virtualizados; equipos de red. Solo nombra los temas.'] },
     { title: 'O. Bonaventure, CNP3, Ethernet Switches, STP y Virtual LANs', ref: '10-libros/cnp3-bonaventure/protocols_ethernet.md', url: 'https://www.computer-networking.info/',

@@ -4,7 +4,7 @@ export const icmp = {
   id: 'icmp',
   unidad: 1,
   title: 'ICMP, ping y traceroute',
-  keywords: 'icmp internet control message protocol echo request reply tipo 8 0 destination unreachable 3 time exceeded 11 redirect 5 ping traceroute tracert ttl path mtu fragmentation needed',
+  keywords: 'icmp internet control message protocol echo request reply tipo 8 0 destination unreachable 3 time exceeded 11 redirect 5 ping traceroute tracert ttl path mtu fragmentation needed pmtud plpmtud mss adjust-mss packet too big agujero negro',
   tldr: 'IP descarta paquetes sin dar explicaciones; ICMP es el canal por el que un router o un host avisa “no pude, y por esto”. Sobre esos avisos se construyen las dos herramientas de diagnóstico más usadas: ping y traceroute.',
   goals: [
     'Explicar para qué existe ICMP y por qué no hace confiable a IP.',
@@ -45,8 +45,19 @@ export const icmp = {
 </ol>
 <p>En Linux y macOS, <code>traceroute</code> manda UDP a puertos altos poco probables; el destino lo delata con un <em>puerto inalcanzable</em> (tipo 3, código 3). En Windows, <code>tracert</code> manda echo y el destino contesta con un echo reply. Un salto con <code>* * *</code> es un router que no manda tiempo excedido (o un firewall que lo filtra), no necesariamente un corte.</p>
 
-<h3>Redirect y path MTU</h3>
-<p>El <strong>redirect</strong>: un host tiene como gateway a R1, pero para cierto destino R2 (en la misma red) es mejor. R1 reenvía el paquete igual y además le manda un redirect al host, que agrega la ruta. El <strong>tipo 3 código 4</strong> es la pieza de <em>path MTU discovery</em>: el emisor pone DF, y si un router no puede pasar el paquete sin fragmentarlo, se lo avisa para que achique.</p>
+<h3>Redirect</h3>
+<p>Un host tiene como gateway a R1, pero para cierto destino R2 (en la misma red) es mejor. R1 reenvía el paquete igual y además le manda un <strong>redirect</strong> al host, que agrega la ruta.</p>
+
+<h3>Path MTU discovery</h3>
+<p>El emisor no sabe el MTU de cada enlace del camino, solo el del suyo. RFC 9293 (§3.7.2) recuerda las dos salidas fáciles y por qué no alcanzan: suponer el mínimo (576 bytes en IPv4, 1280 en IPv6) desperdicia capacidad; mandar 1500 y que los routers fragmenten tiene todos los problemas de la lección anterior. La salida es <strong>descubrir</strong> el MTU del camino:</p>
+<ol>
+  <li>El emisor manda sus paquetes con <strong>DF</strong> puesto, del tamaño de su enlace.</li>
+  <li>Un router que no puede pasar uno sin fragmentarlo lo descarta y devuelve un <strong>tipo 3, código 4</strong> (“hace falta fragmentar y DF está puesto”). En IPv6 es el <em>Packet Too Big</em>, que trae el MTU del siguiente salto (RFC 4443 §3.2), porque ahí los routers nunca fragmentan.</li>
+  <li>El emisor achica y reintenta. TCP lo hace solo: arma segmentos más chicos para esa conexión.</li>
+</ol>
+<p>Todo depende de que el aviso llegue. Si un firewall del camino tira ese ICMP, el emisor nunca se entera: el saludo de TCP (paquetes chicos) anda, y la conexión se cuelga cuando empiezan los paquetes grandes. Para no depender de ICMP, RFC 9293 recomienda también <strong>PLPMTUD</strong>: que la propia capa de transporte pruebe tamaños y vea cuáles llegan.</p>
+<p>El otro arreglo vive en el router. En el <strong>MSS</strong> del SYN cada punta de TCP dice el segmento más grande que acepta (unidad 7). Un router en la entrada de un túnel puede <strong>reescribir el MSS</strong> de los SYN que pasan para que los segmentos entren en el túnel, aunque las puntas no sepan que existe. Es lo que hace el ejemplo de DMVPN de la unidad 11: <code>ip mtu 1400</code> e <code>ip tcp adjust-mss 1360</code> (1400 − 20 de IP − 20 de TCP). RFC 9293 avisa del error contrario: un MSS demasiado chico le pone un techo a la conexión aunque el camino aguante más.</p>
+<div class="note verificar sin-fuente"><p>Que los routers IPv4 actuales también pongan el MTU del siguiente salto en el código 4 viene de la RFC 1191, que no está en la carpeta (RFC 792 original no tiene ese campo). En el lab de la lección de ICMPv6 y NDP vas a ver un Packet Too Big real con <code>mtu 1280</code>.</p></div>
 
 <h2>La captura</h2>
 <h3>Un echo, en bytes</h3>
@@ -85,7 +96,7 @@ R1# traceroute 10.0.0.2</pre>
   <li><strong>Barridos.</strong> Muchos echo desde un mismo origen a direcciones consecutivas es un escaneo de descubrimiento (“¿quién está vivo?”). Muchos <em>puerto inalcanzable</em> saliendo de un servidor hacia un mismo origen suelen ser un escaneo UDP que va golpeando puertos cerrados.</li>
   <li><strong>Túneles.</strong> Los echo pueden llevar datos arbitrarios. Echos con cargas grandes, que cambian en cada paquete, o a un ritmo constante hacia un mismo destino de Internet pueden ser un canal encubierto.</li>
   <li><strong>Redirects falsos.</strong> Un redirect cambia la tabla de un host sin verificación, como el ARP. Un atacante en la misma red puede usarlo para ponerse en el medio; por eso suelen ignorarse en equipos de usuarios.</li>
-  <li><strong>No bloquees todo ICMP.</strong> Filtrar el tipo 3 código 4 rompe path MTU discovery: las conexiones arrancan bien y se cuelgan al mandar paquetes grandes. Es un clásico de “la VPN se conecta pero no anda”.</li>
+  <li><strong>No bloquees todo ICMP.</strong> Filtrar el tipo 3 código 4 rompe path MTU discovery: las conexiones arrancan bien y se cuelgan al mandar paquetes grandes. Es un clásico de “la VPN se conecta pero no anda”. Cuando se diagnostica, un <code>ping -M do -s 1472</code> (lección anterior) que falla mientras uno chico anda señala justo esto.</li>
 </ul>
 <div class="note verificar sin-fuente"><p>Los patrones de escaneo, túneles ICMP y el consejo sobre redirects no tienen fuente en la carpeta; las bases (qué hace cada mensaje) sí, en la RFC 792 y Systems Approach.</p></div>
 
@@ -120,6 +131,12 @@ R1# traceroute 10.0.0.2</pre>
     { title: 'L. Peterson y B. Davie, Computer Networks: A Systems Approach', ref: '10-libros/systems-approach/internetworking_basic-ip.md',
       url: 'https://book.systemsapproach.org/internetworking/basic-ip.html',
       points: ['§3.3.8 Error Reporting (ICMP): mensajes de error, el redirect con R1 y R2, ping y traceroute.', 'Licencia CC BY 4.0.'] },
+    { title: 'RFC 9293, Transmission Control Protocol', ref: '30-rfc/rfc9293.txt', url: 'https://www.rfc-editor.org/rfc/rfc9293',
+      points: ['§3.7.1 MSS y §3.7.2 Path MTU Discovery: 576 y 1280 por defecto, PMTUD con DF e ICMP, PLPMTUD sin depender de ICMP, el riesgo de un MSS demasiado chico.'] },
+    { title: 'RFC 4443, ICMPv6', ref: '30-rfc/rfc4443.txt', url: 'https://www.rfc-editor.org/rfc/rfc4443',
+      points: ['§3.2 Packet Too Big: lo manda un router que no puede reenviar por el MTU de salida, con el MTU del siguiente salto.'] },
+    { title: 'ipSpace, netlab-examples: DMVPN', ref: '70-labs/netlab-examples/DMVPN/hub.j2', url: 'https://github.com/ipspace/netlab-examples',
+      points: ['ip mtu 1400 e ip tcp adjust-mss 1360 en el túnel. Licencia MIT.'] },
     { title: 'RFC 792, Internet Control Message Protocol', ref: '30-rfc/rfc792.txt', url: 'https://www.rfc-editor.org/rfc/rfc792',
       points: ['Introduction: propósito y las reglas de no responder a ICMP ni a fragmentos que no sean el 0.', 'Formato y códigos de Destination Unreachable, Time Exceeded, Parameter Problem, Redirect y Echo.', 'Resumido con palabras propias.'] },
     { title: 'J. Kurose y K. Ross, Wireshark Lab: IP v9', ref: '40-trafico/kurose-labs/Wireshark_IP_v9.md', url: 'https://gaia.cs.umass.edu/kurose_ross/wireshark.php',

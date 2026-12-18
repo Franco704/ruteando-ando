@@ -77,6 +77,8 @@ SW1# <b>show vlan brief</b>                               <span class="c">VLAN y
 SW1# <b>show interfaces trunk</b>                         <span class="c">trunks, nativa y VLAN permitidas</span></pre>
 <p>Filtros de Wireshark: <code>vlan</code>, <code>vlan.id == 32</code>, <code>!vlan</code> (lo que va sin etiqueta, o sea la nativa), <code>vlan.priority &gt; 0</code>.</p>
 
+<!--juegos-->
+
 <h2>Mirada SOC</h2>
 <ul>
   <li><strong>La VLAN es un límite, no un firewall.</strong> Corta el broadcast y el ARP, pero el router que une las VLAN deja pasar todo lo que no se filtre. La segmentación vale lo que valgan las ACL del router (unidad 6).</li>
@@ -88,6 +90,7 @@ SW1# <b>show interfaces trunk</b>                         <span class="c">trunks
 <h2>Para leer más</h2>
 <p>802.1Q es un estándar de la IEEE que no está en la carpeta. CNP3, en <em>Virtual LANs</em>, explica la VLAN como conjunto de puertos, el aprendizaje por VLAN y los campos de la etiqueta.</p>
 `,
+  juegos: ['vlan-tag'],
   quiz: [
     { q: 'Dos PC están en el mismo switch pero en VLAN distintas. ¿Le llega a una el broadcast ARP de la otra?', o: ['Sí, porque están en el mismo switch', 'No: el broadcast se inunda solo por los puertos de su VLAN', 'Solo si el switch tiene la tabla vacía', 'Solo por el trunk'], a: 1,
       e: 'Cada VLAN es su propio dominio de broadcast, con su propia tabla MAC.' },

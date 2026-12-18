@@ -83,6 +83,8 @@ journalctl -p warning -S today                      <span class="c">de warning p
 sudo tcpdump -n -A -i any udp port 514              <span class="c">ver los mensajes que llegan</span></pre>
 <div class="note verificar sin-fuente"><p>Comandos de Linux sin fuente en la carpeta.</p></div>
 
+<!--lab-->
+
 <h2>Mirada SOC</h2>
 <ul>
   <li><strong>Todo al SIEM, con hora buena.</strong> Los logs de los equipos de red se juntan con los de servidores y firewalls. Si los relojes no están sincronizados, la línea de tiempo miente (como el segundo de diferencia de la captura, pero a veces son horas).</li>
@@ -95,6 +97,34 @@ sudo tcpdump -n -A -i any udp port 514              <span class="c">ver los mens
 <h2>La RFC</h2>
 <p>RFC 5424 define el protocolo syslog moderno. §3 define los papeles (originador, relay, colector) y §4 los escenarios típicos; §6 el formato del mensaje; §6.2.1 el PRI, con las tablas de facility (0 a 23) y severity (0 a 7) y la cuenta facility × 8 + severity; §6.2.3 la hora, que exige año y zona horaria; §6.3 los datos estructurados y §7.1 el elemento <code>timeQuality</code>, que dice si el equipo estaba sincronizado. §8 trata la seguridad. El transporte por UDP (RFC 5426) y el formato viejo que todavía usan muchos equipos (RFC 3164) no están en la carpeta.</p>
 `,
+  lab: {
+    titulo: 'Mandar y leer mensajes syslog',
+    herramienta: 'Linux (namespaces, logger, tcpdump)',
+    sudo: true,
+    verificar: 'sin-fuente',
+    enunciado: `<p>Un namespace hace de equipo y otro de servidor de logs. Mandás mensajes con <code>logger</code> en los dos formatos (RFC 5424 y el viejo de BSD), los capturás en el servidor y desarmás el PRI de cada uno. Necesitás <code>iproute2</code>, <code>logger</code> (de util-linux) y <code>tcpdump</code>.</p>`,
+    topologia: `[ equipo 10.5.0.1 ] ── veth ── [ srv 10.5.0.2 : UDP 514 ]`,
+    pasos: [
+      { titulo: 'Los dos equipos', html: `<pre>sudo ip netns add equipo; sudo ip netns add srv
+sudo ip link add e0 type veth peer name s0
+sudo ip link set e0 netns equipo; sudo ip link set s0 netns srv
+sudo ip -n equipo addr add 10.5.0.1/24 dev e0; sudo ip -n srv addr add 10.5.0.2/24 dev s0
+sudo ip -n equipo link set e0 up; sudo ip -n srv link set s0 up</pre>` },
+      { titulo: 'El servidor escucha', html: `<pre>sudo ip netns exec srv tcpdump -n -A -i s0 udp port 514</pre>
+<p>tcpdump hace de servidor: no guarda nada, pero muestra cada mensaje tal como llega. Dejalo abierto.</p>` },
+      { titulo: 'Mandar', html: `<pre>sudo ip netns exec equipo logger -n 10.5.0.2 -P 514 -d --rfc5424 -p local4.warning -t lab "puerto Gi0/1 caido"
+sudo ip netns exec equipo logger -n 10.5.0.2 -P 514 -d --rfc3164 -p auth.err -t lab "falla de login de admin"
+sudo ip netns exec equipo logger -n 10.5.0.2 -P 514 -d --rfc5424 -p local7.notice -t lab "configuracion cambiada"</pre>
+<p>Antes de mirar: calculá el PRI que esperás en cada uno. local4 es la facility 20, auth la 4 y local7 la 23; warning es 4, err 3 y notice 5.</p>` },
+      { titulo: 'Leer', html: `<p>En cada mensaje capturado, ubicá el PRI, la versión (si hay), la hora, el equipo, la aplicación y el texto. ¿Qué trae el formato de RFC 5424 que el de BSD no? Al terminar: <code>sudo ip netns del equipo; sudo ip netns del srv</code>.</p>` },
+    ],
+    verificacion: `<pre><span class="c">&lt;164&gt;1 2026-…T…-03:00 … lab - - [timeQuality …] puerto Gi0/1 caido</span>
+<span class="c">&lt;35&gt;Dec 18 … lab: falla de login de admin</span>
+<span class="c">&lt;189&gt;1 2026-… lab - - [timeQuality …] configuracion cambiada</span></pre>`,
+    solucion: `<p><strong>PRI.</strong> local4.warning = 20 × 8 + 4 = <strong>164</strong>; auth.err = 4 × 8 + 3 = <strong>35</strong>; local7.notice = 23 × 8 + 5 = <strong>189</strong>, el mismo del ejemplo de la lección.</p>
+<p><strong>Los dos formatos.</strong> El de RFC 5424 sigue al PRI con la versión (<code>1</code>), una hora completa con año, fracciones de segundo y zona horaria, el nombre del equipo, la aplicación, guiones para el proceso y el identificador de mensaje que no se mandaron, y datos estructurados: <code>logger</code> agrega <code>timeQuality</code>, que dice si el reloj del equipo sabe su zona y está sincronizado. El formato BSD solo trae mes, día y hora, sin año ni zona: en un servidor que junta equipos de varios lugares, no alcanza para ordenar los hechos. Por eso la unidad insiste con NTP.</p>
+<p><strong>UDP.</strong> Los mensajes viajan en un datagrama cada uno, sin respuesta: si el servidor no estuviera escuchando, <code>logger</code> no se enteraría. Es lo que la Mirada SOC llama perder logs en silencio.</p>`,
+  },
   quiz: [
     { q: 'Un mensaje empieza con <code>&lt;187&gt;</code>. ¿Qué facility y severity tiene?', o: ['Facility 18, severity 7', 'Facility 23 (local7), severity 3 (Error)', 'Facility 3, severity 23', 'Facility 7, severity 18'], a: 1,
       e: '187 ÷ 8 = 23, resto 3.' },

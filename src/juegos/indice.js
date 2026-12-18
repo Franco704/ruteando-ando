@@ -17,5 +17,9 @@ import { lspJuego } from './lsp.js';
 import { tresCapasJuego, qosJuego } from './diseno.js';
 import { playbookJuego } from './playbook.js';
 import { desafiosJuego } from './desafios.js';
+import { vlanJuego } from './vlan.js';
+import { filtrosJuego } from './filtros.js';
+import { ikeJuego } from './ike.js';
+import { vrfJuego } from './vrf.js';
 
-export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego, notacionJuego, euiJuego, doraJuego, dnsJuego, aclJuego, protocoloJuego, tcpJuego, triageJuego, bgpJuego, lspJuego, tresCapasJuego, qosJuego, playbookJuego, desafiosJuego].map((j) => [j.id, j]));
+export const JUEGOS = Object.fromEntries([arpFalso, encapsula, latenciaJuego, subnettingJuego, cabeceraJuego, switchJuego, stpJuego, lpmJuego, ospfJuego, notacionJuego, euiJuego, doraJuego, dnsJuego, aclJuego, protocoloJuego, tcpJuego, triageJuego, bgpJuego, lspJuego, tresCapasJuego, qosJuego, playbookJuego, desafiosJuego, vlanJuego, filtrosJuego, ikeJuego, vrfJuego].map((j) => [j.id, j]));

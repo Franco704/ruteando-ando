@@ -63,6 +63,8 @@ SW-DIS1# show ip route summary         <span class="c">¿la distribución resume
 
 <!--juegos-->
 
+<!--lab-->
+
 <h2>Mirada SOC</h2>
 <ul>
   <li><strong>El acceso es la primera línea.</strong> La guía pone en el acceso DHCP snooping (contra servidores DHCP falsos que entregan otro DNS), DAI (contra ARP falso), BPDU guard (contra un switch que se quiere hacer raíz) y 802.1X (contra el que enchufa una notebook en una oficina vacía). Son los controles de la unidad 6, ubicados en su capa.</li>
@@ -77,6 +79,38 @@ SW-DIS1# show ip route summary         <span class="c">¿la distribución resume
 </ul>
 `,
   juegos: ['tres-capas'],
+  lab: {
+    titulo: 'Capa 2 tradicional contra acceso ruteado',
+    herramienta: 'Packet Tracer',
+    verificar: 'pt',
+    enunciado: `<p>Armás el mismo bloque de un edificio de dos maneras y contás lo que la guía de campus promete: enlaces bloqueados por STP, gateways redundantes y cuánto tarda en recuperarse cuando se corta un uplink. Necesitás Packet Tracer con dos switches multicapa (distribución), dos switches de acceso y dos PC.</p>`,
+    topologia: `   [ DIS1 ]━━━━━━[ DIS2 ]
+     │   ╲      ╱   │
+     │    ╲    ╱    │
+   [ ACC1 ]    [ ACC2 ]
+     │            │
+    PC1          PC2`,
+    pasos: [
+      { titulo: 'Capa 2 tradicional', html: `<p>Una VLAN (10) en los dos switches de acceso, trunks de cada acceso a las dos distribuciones y entre ellas. En DIS1 y DIS2, una SVI de la VLAN 10 con HSRP (gateway 10.10.10.1). Las PC con IP fija y ese gateway.</p>
+<pre>ACC1# show spanning-tree vlan 10
+DIS1# show standby brief</pre>
+<p>Antes de mirar: ¿cuántos puertos bloqueados esperás en todo el bloque?</p>` },
+      { titulo: 'Cortar un uplink', html: `<p>Dejá un ping continuo de PC1 a PC2 (<code>ping -t</code>) y apagá el uplink de ACC1 que está reenviando. Contá cuántos pings se pierden. Volvé a prenderlo.</p>` },
+      { titulo: 'Acceso ruteado', html: `<p>Ahora cada switch de acceso es el gateway de su propia VLAN (ACC1: VLAN 10, 10.10.10.0/24; ACC2: VLAN 20, 10.10.20.0/24) y los uplinks son enlaces de capa 3 (<code>no switchport</code>, una /30 cada uno) con OSPF hacia las dos distribuciones.</p>
+<pre>ACC1# show spanning-tree summary
+ACC1# show ip route ospf</pre>
+<p>¿Quedan puertos bloqueados en los uplinks? ¿Cuántas rutas a la red de PC2 tiene ACC1?</p>` },
+      { titulo: 'Cortar otra vez', html: `<p>Repetí el corte del paso 2 con el ping continuo y compará.</p>` },
+    ],
+    verificacion: `<pre><span class="c">paso 1: al menos un puerto en estado BLK y un HSRP activo y uno en espera</span>
+<span class="c">paso 2: se pierden varios pings mientras STP reconverge</span>
+<span class="c">paso 3: sin bloqueos en los uplinks; dos rutas OSPF de igual costo a 10.10.20.0/24</span>
+<span class="c">paso 4: se pierden menos pings (o ninguno, según los tiempos de OSPF)</span></pre>`,
+    solucion: `<p><strong>Paso 1.</strong> Con dos distribuciones unidas entre sí y a cada acceso hay bucles: STP bloquea al menos un puerto (en general, un uplink de un acceso hacia la distribución que no es raíz). Uno de los dos HSRP queda activo y el otro en espera: la mitad de los uplinks y un gateway están parados esperando una falla.</p>
+<p><strong>Paso 2.</strong> Al cortar el uplink activo, STP tiene que desbloquear el otro: con STP clásico tarda decenas de segundos; con Rapid PVST+ (si está configurado), bastante menos. Se pierden varios pings.</p>
+<p><strong>Paso 3.</strong> Con capa 3 desde el armario, entre acceso y distribución no hay bucles de capa 2: no hay nada que bloquear, ni FHRP, porque el gateway está en el propio switch de acceso. OSPF ve dos caminos de igual costo y usa los dos. El precio es el de la tabla de la lección: la VLAN 10 ya no puede estar en ACC2.</p>
+<p><strong>Paso 4.</strong> Al cortar un uplink, la ruta por ese lado desaparece y queda la otra, que ya estaba instalada: la recuperación depende de cuánto tarda OSPF en darse cuenta (inmediato si la interfaz se cae, segundos si hay que esperar los Hello). Es el argumento de la guía a favor del acceso ruteado y del diseño simplificado: que los dos uplinks trabajen siempre.</p>`,
+  },
   quiz: [
     { q: '¿Cuál es el trabajo principal de la capa de distribución?', o: ['Dar PoE a los teléfonos', 'Juntar el acceso de un edificio y ser la frontera entre capa 2 y capa 3', 'Unir edificios a 100 Gbps', 'Autenticar usuarios con 802.1X'], a: 1,
       e: 'Ahí terminan STP y las VLAN del edificio y se resumen las rutas.' },
@@ -92,6 +126,8 @@ SW-DIS1# show ip route summary         <span class="c">¿la distribución resume
       e: 'Es una doble falla evitable.' },
     { q: '¿Qué gana el diseño de distribución simplificada frente al de capa 2 tradicional?', o: ['VLAN más grandes', 'Sin enlaces bloqueados por STP ni FHRP: el acceso sube con un EtherChannel a dos switches que funcionan como uno', 'Más switches que administrar', 'Elimina el núcleo'], a: 1,
       e: 'Y la falla de un enlace se resuelve dentro del EtherChannel.' },
+    { q: 'En un bloque de capa 2 tradicional con dos distribuciones, ¿qué hace STP con los uplinks redundantes de un switch de acceso?', o: ['Los usa a los dos', 'Bloquea uno: la mitad de los uplinks queda esperando una falla', 'Los agrupa en un EtherChannel', 'Los apaga a los dos'], a: 1,
+      e: 'Es lo que resuelven el acceso ruteado (sin capa 2 entre capas) y la distribución simplificada (un solo switch lógico y un EtherChannel).' },
   ],
   sources: [
     { title: 'Cisco, Campus LAN and Wireless LAN Design Guide (2020)', ref: '60-semisenior/diseno/cisco-campus-lan-wlan-design-guide.md', url: 'https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-campus-lan-wlan-design-guide.html',

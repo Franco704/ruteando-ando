@@ -83,7 +83,7 @@ tcpdump -n -r ssh.pcap                         <span class="c">leer lo capturado
 <h2>Para leer más</h2>
 <p>Wireshark no tiene RFC: es una herramienta. La <em>Wireshark User's Guide</em> trae todo lo de esta lección: “Filtering while capturing” (filtros de captura y sus primitivas), “Filtering Packets While Viewing” y “Building Display Filter Expressions” (operadores, <code>in</code>, funciones como <code>lower</code> y <code>len</code>) y “Expert Information”. El laboratorio <em>Getting Started</em> de Kurose y Ross es una buena primera práctica.</p>
 `,
-  juegos: ['que-protocolo'],
+  juegos: ['que-protocolo', 'filtro-wireshark'],
   quiz: [
     { q: 'Capturaste con el filtro <code>tcp port 443</code>. Después querés ver las consultas DNS de ese momento. ¿Qué pasa?', o: ['Las ves con el filtro dns', 'No están: un filtro de captura descarta lo que no coincide y no se guarda', 'Aparecen como TLS', 'Hay que recargar el archivo'], a: 1,
       e: 'El filtro de visualización oculta; el de captura no guarda.' },

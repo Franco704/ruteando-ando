@@ -59,6 +59,8 @@ export const gestion = {
 </ol>
 <p>Es el camino de esta unidad: Ansible en la lección siguiente, los playbooks en la otra y la tarea final, que hace los pasos 2 y 3.</p>
 
+<!--lab-->
+
 <h2>Mirada SOC</h2>
 <ul>
   <li><strong>Cuanto más centralizado, más vale la llave.</strong> Un controlador, un tablero en la nube o el equipo donde corre Ansible pueden cambiar toda la red: sus credenciales y su API son un blanco de primera. RBAC, MFA y registro de cada pedido.</li>
@@ -73,6 +75,29 @@ export const gestion = {
   <li>Las lecciones de <a href="#/snmp">SNMP</a> y <a href="#/syslog">syslog</a> son la base de la gestión por equipo.</li>
 </ul>
 `,
+  lab: {
+    titulo: 'Leer el estado como texto y como datos',
+    herramienta: 'Linux (ip, jq)',
+    verificar: 'sin-fuente',
+    enunciado: `<p>Sin equipos de red ni permisos especiales: le pedís a tu propia máquina sus direcciones IPv4, primero recortando el texto que imprime <code>ip addr</code> y después con su salida en JSON. Ves cuál de los dos se rompe. Necesitás <code>iproute2</code> y <code>jq</code>.</p>`,
+    pasos: [
+      { titulo: 'Recortar texto', html: `<pre>ip addr
+ip addr | grep inet | awk '{print $2}'</pre>
+<p>Antes de mirar: ¿te devuelve solo direcciones IPv4?</p>` },
+      { titulo: 'Pedir datos', html: `<pre>ip -j addr | jq '.[0]'
+ip -j addr | jq -r '.[] | .ifname as $i | .addr_info[] | select(.family == "inet") | "\\($i) \\(.local)/\\(.prefixlen)"'</pre>
+<p>¿Qué campos tiene cada dirección? ¿Por qué la segunda consulta no se confunde con IPv6?</p>` },
+      { titulo: 'Lo mismo con las rutas', html: `<pre>ip route
+ip -j route | jq -r '.[] | select(.dst == "default") | .gateway'</pre>
+<p>Escribí la versión con <code>grep</code> y <code>awk</code> que saque el gateway por defecto. ¿Qué pasa si hay dos rutas por defecto con distinta métrica?</p>` },
+    ],
+    verificacion: `<pre><span class="c">paso 1: aparecen también las direcciones IPv6, porque "inet6" contiene "inet"</span>
+<span class="c">paso 2: una línea por dirección IPv4, con el nombre de la interfaz</span>
+<span class="c">paso 3: el gateway (o los gateways) por defecto, uno por línea</span></pre>`,
+    solucion: `<p><strong>Paso 1.</strong> <code>grep inet</code> también encuentra las líneas <code>inet6</code>: la lista sale mezclada con IPv6. Se arregla con <code>grep 'inet '</code> (con un espacio)… hasta que otra versión del comando cambie el formato. El texto está pensado para una persona, y cualquier cambio de formato rompe el recorte sin avisar.</p>
+<p><strong>Paso 2.</strong> En JSON cada dirección es un objeto con campos con nombre (<code>family</code>, <code>local</code>, <code>prefixlen</code>, <code>scope</code>…): se elige por <code>family == "inet"</code>, no por un pedazo de texto. Es la diferencia entre un <code>show vlan</code> y el <code>gathered</code> de <code>ios_vlans</code>.</p>
+<p><strong>Paso 3.</strong> Con dos defaults, <code>jq</code> devuelve los dos gateways y podés elegir por <code>.metric</code>. La versión de texto (<code>ip route | awk '/^default/ {print $3}'</code>) también devuelve dos líneas, pero para quedarte con la de menor métrica tenés que adivinar en qué columna está, y esa columna no es siempre la misma.</p>`,
+  },
   quiz: [
     { q: 'En la gestión por equipo, ¿dónde está la “verdad” de la configuración?', o: ['En un repositorio', 'En cada equipo, por separado', 'En el controlador', 'En la nube'], a: 1,
       e: 'Por eso cuesta saber si todos están iguales y quién cambió qué.' },
@@ -88,6 +113,8 @@ export const gestion = {
       e: 'La mesa de ayuda, solo comandos de consulta.' },
     { q: 'Un equipo cambió su configuración y no hay ningún commit que lo explique. En una red con IaC, ¿qué es eso?', o: ['Normal', 'Un desvío para investigar: alguien tocó a mano o algo no autorizado', 'Un error del repositorio', 'Una actualización'], a: 1,
       e: 'Con IaC, el repositorio y el equipo deberían coincidir.' },
+    { q: 'Un script saca las IPv4 con <code>ip addr | grep inet</code>. ¿Qué problema tiene?', o: ['Ninguno', 'También agarra las líneas inet6: recortar texto se rompe con cualquier detalle del formato', 'Es más lento que JSON', 'No anda sin red'], a: 1,
+      e: 'Con datos estructurados (ip -j, o gathered en Ansible) se elige por campo, no por un pedazo de texto.' },
   ],
   sources: [
     { title: 'Cisco, CCNA 200-301 v2.0 Exam Topics', ref: '20-ccna/temario-ccna-v2.0.md', url: 'https://learningnetwork.cisco.com/s/ccna-exam-topics',

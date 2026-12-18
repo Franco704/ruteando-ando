@@ -83,6 +83,8 @@ sudo swanctl --list-sas
 sudo tcpdump -n -i eth0 'udp port 500 or udp port 4500 or ip proto 50'</pre>
 <div class="note verificar"><p>Comandos de IOS a verificar en Packet Tracer (que tiene IPsec en algunos routers). El temario CCNA pide describir IPsec, no configurarlo; <code>swanctl</code> y <code>tcpdump</code> no tienen fuente en la carpeta.</p></div>
 
+<!--juegos-->
+
 <h2>Mirada SOC</h2>
 <ul>
   <li><strong>Lo que deja ver una VPN.</strong> Afuera: quién habla con qué gateway, cuándo y cuánto. Adentro: nada. Por eso el control de lo que pasa por el túnel se hace en los extremos (con ACL o firewall después de descifrar).</li>
@@ -188,6 +190,7 @@ ip access-list extended DESDE-INTERNET          <span class="c">g0/3 in</span>
 <p><strong>Los errores del pasante.</strong> En INVITADOS, la línea 10 <code>permit ip any any</code> coincide con todo: las líneas 20 a 40 no se evalúan nunca y los invitados llegan a todas partes. Además está aplicada <code>out</code> en g0/2: filtra lo que el router manda hacia los invitados, no lo que sale de ellos, así que los deny con origen 192.168.50.0 nunca coincidirían. Y sin DNS ni HTTP, aunque se arreglara el orden, los invitados no podrían resolver nombres. En la 120, solo se permite UDP 500: el IKE arranca, pero si hay NAT pasa a 4500 y se corta, y sin ESP los paquetes del túnel se descartan. También se descartan todas las respuestas de lo que sale desde adentro (navegación, DNS, ping): con esa ACL, la sede entera se queda sin Internet.</p>
 <p><strong>Registro y prueba.</strong> <code>log</code> en los deny finales (y en los deny hacia redes internas, que son los que muestran intentos), sin loguear los permit de alto volumen. Prueba: desde una PC de cada zona, una lista de destinos y servicios con el resultado esperado (Invitados → 10.0.50.10:443: no pasa; Invitados → 10.0.50.53:53: pasa; Usuarios → 10.0.50.20:445: pasa…), comparando con <code>show access-lists</code> para ver qué línea sumó cada prueba. Y la VPN: <code>show crypto ikev2 sa</code> y <code>show crypto ipsec sa</code> con contadores que suben.</p>`,
   },
+  juegos: ['ike-fase'],
   quiz: [
     { q: 'Entre dos sedes, ¿qué modo de IPsec oculta las direcciones internas?', o: ['Transporte', 'Túnel: el paquete original va entero, cifrado, dentro de uno nuevo entre los gateways', 'Los dos', 'Ninguno'], a: 1,
       e: 'Afuera solo se ven las direcciones de los gateways.' },

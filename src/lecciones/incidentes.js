@@ -1,4 +1,4 @@
-// Unidad 8, lección 5 (cierra la unidad: lleva la tarea). NIST SP 800-61r3 (definiciones, §2.1 ciclo de vida con las
+// Unidad 8, lección 7 (cierra la unidad: lleva la tarea). NIST SP 800-61r3 (definiciones, §2.1 ciclo de vida con las
 // funciones del CSF 2.0, tabla 3: DE.AE, RS.MA, RS.AN, RS.MI, RC.RP) y NIST SP 800-94 (§2.2), resumidas; recorrido de
 // casos de Security Onion (Alerts, Cases; CC BY 4.0). La tarea usa logs inventados "estilo Zeek y Suricata" con
 // direcciones de documentación (RFC 5737); no se copian ejemplos de la documentación de Suricata.

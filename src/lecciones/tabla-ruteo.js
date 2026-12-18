@@ -70,10 +70,42 @@ R1# show ip route ospf              <span class="c">solo las de OSPF</span></pre
 
 <!--juegos-->
 
+<!--lab-->
+
 <h2>La RFC</h2>
 <p>RFC 1812 (requisitos para routers IPv4), §5.2.4.3, describe la elección de la ruta como una poda: primero se descartan las rutas que no coinciden con el destino (Basic Match), después todas menos las de prefijo más largo (Longest Match), después por tipo de servicio y por métrica dentro de un mismo dominio de ruteo, y al final queda la “Vendor Policy”: reglas propias de cada fabricante, que es donde cae la distancia administrativa de Cisco. Usa justo el ejemplo de <code>10.144.2.5</code>.</p>
 `,
   juegos: ['lpm'],
+  lab: {
+    titulo: 'Preguntarle al kernel qué ruta usa',
+    herramienta: 'Linux: namespaces',
+    sudo: true,
+    verificar: 'sin-fuente',
+    enunciado: `<p>En un namespace con tres interfaces de mentira (<code>dummy</code>) cargás una tabla con rutas que se superponen, le preguntás al kernel qué haría con varios destinos y después armás dos caminos de igual costo para ver cómo reparte por conversación. Necesitás <code>iproute2</code>.</p>`,
+    pasos: [
+      { titulo: 'El router', html: `<pre>sudo ip netns add r
+sudo ip netns exec r bash          <span class="c">todo lo que sigue, dentro de este shell</span>
+ip link add g1 type dummy; ip link add g2 type dummy; ip link add g3 type dummy
+ip addr add 10.0.12.1/30 dev g1; ip addr add 10.0.13.1/30 dev g2; ip addr add 203.0.113.2/30 dev g3
+for i in lo g1 g2 g3; do ip link set $i up; done
+ip route add default via 203.0.113.1
+ip route add 10.0.0.0/8 via 10.0.12.2
+ip route add 10.144.0.0/16 via 10.0.13.2
+ip route add 10.144.2.0/24 via 10.0.12.2
+ip route</pre>` },
+      { titulo: 'Longest prefix match', html: `<p>Antes de preguntar, decidí vos por dónde sale cada uno: <code>10.144.2.5</code>, <code>10.144.9.9</code>, <code>10.7.7.7</code> y <code>8.8.8.8</code>.</p>
+<pre>for d in 10.144.2.5 10.144.9.9 10.7.7.7 8.8.8.8; do ip route get $d | head -1; done</pre>` },
+      { titulo: 'Dos caminos iguales', html: `<pre>ip route replace 10.144.0.0/16 nexthop via 10.0.12.2 nexthop via 10.0.13.2
+sysctl -qw net.ipv4.fib_multipath_hash_policy=1      <span class="c">el hash incluye los puertos</span>
+for sp in 1000 1001 1002 1003 1004 1005; do ip route get 10.144.9.9 ipproto tcp sport $sp dport 443 | head -1; done
+ip route get 10.144.9.9 ipproto tcp sport 1000 dport 443 | head -1</pre>
+<p>¿Salen todas por el mismo lado? ¿La conversación con puerto 1000 cambia de camino si preguntás dos veces? Al terminar: <code>exit</code> y <code>sudo ip netns del r</code>.</p>` },
+    ],
+    verificacion: `<pre><span class="c">paso 2: 10.144.2.5 por g1 (/24), 10.144.9.9 por g2 (/16), 10.7.7.7 por g1 (/8), 8.8.8.8 por g3 (default)</span>
+<span class="c">paso 3: las seis conversaciones se reparten entre g1 y g2; la misma conversación sale siempre por el mismo lado</span></pre>`,
+    solucion: `<p><strong>Paso 2.</strong> 10.144.2.5 coincide con la /8, la /16, la /24 y la default: gana la /24 y sale por g1. 10.144.9.9 coincide con la /8, la /16 y la default: gana la /16, por g2. 10.7.7.7 solo con la /8 y la default: g1. 8.8.8.8 solo con la default: g3. Fijate que la /24 manda por g1 algo que, sin ella, habría ido por g2: una ruta más específica le gana a cualquier otra, sin importar el orden en que se cargaron.</p>
+<p><strong>Paso 3.</strong> Con dos siguientes saltos para el mismo prefijo, el kernel calcula un hash de la conversación (direcciones, protocolo y, con esa opción, puertos) y elige con él. Conversaciones distintas se reparten; la misma conversación da siempre el mismo hash y el mismo camino, así sus paquetes no llegan desordenados. Es la misma idea que el reparto de EtherChannel.</p>`,
+  },
   quiz: [
     { q: 'Tabla: <code>10.0.0.0/8</code>, <code>10.20.0.0/16</code>, <code>10.20.30.0/24</code> y <code>0.0.0.0/0</code>. ¿Qué ruta usa un paquete para <code>10.20.31.7</code>?', o: ['10.20.30.0/24', '10.20.0.0/16', '10.0.0.0/8', 'La default'], a: 1,
       e: '10.20.31.7 no está en 10.20.30.0/24 (eso va de .30.0 a .30.255). Coinciden el /16, el /8 y la default; gana el /16.' },
@@ -87,6 +119,8 @@ R1# show ip route ospf              <span class="c">solo las de OSPF</span></pre
       e: 'Longest prefix match: el /32 gana, sin tocar la /24.' },
     { q: 'No hay ninguna ruta que contenga el destino, ni default. ¿Qué hace el router?', o: ['Lo manda por todas las interfaces', 'Lo descarta (y puede mandar un ICMP destination unreachable)', 'Lo devuelve al origen', 'Lo guarda hasta aprender una ruta'], a: 1,
       e: 'Un router no inunda como un switch: sin ruta, el paquete se descarta.' },
+    { q: 'Hay dos rutas de igual costo a 10.144.0.0/16. ¿Cómo reparte el router en general?', o: ['Un paquete por cada camino, alternando', 'Por conversación, con un hash: los paquetes de una misma conexión van siempre por el mismo camino', 'Todo por el primero', 'Al azar paquete por paquete'], a: 1,
+      e: 'Repartir por paquete desordenaría las conexiones TCP; el hash de la conversación lo evita.' },
   ],
   sources: [
     { title: 'RFC 1812, Requirements for IP Version 4 Routers', ref: '30-rfc/rfc1812.txt', url: 'https://www.rfc-editor.org/rfc/rfc1812',

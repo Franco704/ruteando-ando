@@ -59,6 +59,8 @@ R1(config)# ip route 192.4.16.0 255.255.240.0 Null0   <span class="c">ruta de de
 <div class="note verificar sin-fuente"><p>El comando de Linux no tiene fuente en la carpeta: comprobalo con <code>man ip-route</code>.</p></div>
 <pre>$ <b>ip route get 171.69.10.5</b>      <span class="c">Linux: qué ruta elige el kernel para ese destino</span></pre>
 
+<!--lab-->
+
 <h2>Mirada SOC</h2>
 <ul>
   <li><strong>Las listas de bloqueo son prefijos.</strong> Las fuentes de inteligencia publican redes en CIDR. Antes de bloquear un /16 entero porque salió un ataque de una IP, pensá cuántos clientes legítimos viven en ese bloque.</li>
@@ -76,6 +78,43 @@ R1(config)# ip route 192.4.16.0 255.255.240.0 Null0   <span class="c">ruta de de
   <li><strong>El límite</strong> (§4.1): un sitio con dos proveedores, o que cambia de proveedor sin renumerar, “agujerea” el resumen: su prefijo se anuncia aparte y gana por ser más específico. La RFC recomienda renumerar con el tiempo dentro del bloque del proveedor nuevo.</li>
 </ul>
 `,
+  lab: {
+    titulo: 'Resumir y descartar en un router de Linux',
+    herramienta: 'Linux: namespaces',
+    sudo: true,
+    verificar: 'sin-fuente',
+    enunciado: `<p>En un namespace cargás cuatro /24 contiguas, las cambiás por su resumen y comprobás qué cubre. Después reproducís el bucle de la ruta de descarte: un cliente con un /19 que perdió una de sus redes, y lo arreglás con una ruta <code>blackhole</code>. Necesitás <code>iproute2</code>.</p>`,
+    pasos: [
+      { titulo: 'El router', html: `<pre>sudo ip netns add r
+sudo ip netns exec r bash          <span class="c">todo lo que sigue, dentro de este shell</span>
+ip link add adentro type dummy; ip link add proveedor type dummy
+ip addr add 10.0.12.1/30 dev adentro; ip addr add 203.0.113.2/30 dev proveedor
+for i in lo adentro proveedor; do ip link set $i up; done
+ip route add default via 203.0.113.1 dev proveedor
+for n in 0 1 2 3; do ip route add 192.168.$n.0/24 via 10.0.12.2; done
+ip route</pre>` },
+      { titulo: 'El resumen', html: `<p>Antes de tipear: ¿cuál es el resumen de 192.168.0.0/24 a 192.168.3.0/24?</p>
+<pre>for n in 0 1 2 3; do ip route del 192.168.$n.0/24; done
+ip route add 192.168.0.0/22 via 10.0.12.2
+ip route get 192.168.3.9 | head -1
+ip route get 192.168.4.9 | head -1</pre>` },
+      { titulo: 'El bucle', html: `<p>Ahora el router es el de un cliente que recibió 192.168.64.0/19. Adentro tiene la 192.168.66.0/24, pero perdió la 192.168.65.0/24:</p>
+<pre>ip route add 192.168.66.0/24 via 10.0.12.2
+ip route get 192.168.65.1 | head -1</pre>
+<p>¿Por dónde saldría un paquete a 192.168.65.1? Pensá qué hace el proveedor cuando le llega.</p>` },
+      { titulo: 'La ruta de descarte', html: `<pre>ip route add blackhole 192.168.64.0/19
+ip route get 192.168.65.1
+ip route get 192.168.66.1 | head -1
+ping -c 1 192.168.65.1</pre>
+<p>Al terminar: <code>exit</code> y <code>sudo ip netns del r</code>.</p>` },
+    ],
+    verificacion: `<pre><span class="c">paso 2: 192.168.0.0/22; 192.168.3.9 por adentro, 192.168.4.9 por el proveedor</span>
+<span class="c">paso 3: 192.168.65.1 sale por el proveedor</span>
+<span class="c">paso 4: 192.168.65.1 da "Invalid argument" (descartado); 192.168.66.1 sigue saliendo por adentro</span></pre>`,
+    solucion: `<p><strong>Paso 2.</strong> El tercer octeto va de 0 a 3: <code>000000</code> en común en los seis primeros bits, 16 + 6 = 22. El resumen es 192.168.0.0/22, que cubre de 192.168.0.0 a 192.168.3.255: 192.168.3.9 entra, 192.168.4.9 no y se va por la default.</p>
+<p><strong>Paso 3.</strong> 192.168.65.1 no coincide con ninguna ruta interna: la única que lo cubre es la default, hacia el proveedor. El proveedor tiene una ruta al /19 del cliente y se lo devuelve: el paquete rebota hasta que se le acaba el TTL.</p>
+<p><strong>Paso 4.</strong> La ruta <code>blackhole</code> es el <code>Null0</code> de IOS: cubre todo el /19 y descarta. Lo que tiene una ruta más específica adentro (la /24 de 192.168.66.0) le gana por longest match y sigue andando; lo que no, se tira en el router del cliente en lugar de rebotar. El ping falla en el acto, sin mandar nada.</p>`,
+  },
   quiz: [
     { q: '¿Qué dos problemas atacó CIDR?', o: ['La falta de seguridad y la velocidad de los enlaces', 'El desperdicio de direcciones de las clases y el crecimiento de las tablas de ruteo', 'La falta de IPv6 y de NAT', 'Las colisiones y los bucles de capa 2'], a: 1,
       e: 'Las clases obligaban a dar bloques demasiado grandes o demasiadas redes chicas; CIDR permite bloques del tamaño justo y resumirlos.' },
@@ -89,6 +128,8 @@ R1(config)# ip route 192.4.16.0 255.255.240.0 Null0   <span class="c">ruta de de
       e: '171.69.20.5 no está en 171.69.10.0/24. La única coincidencia es el /16.' },
     { q: '¿Para qué sirve la ruta a Null0 que se instala junto con un resumen?', o: ['Para acelerar el reenvío', 'Para que lo que no tiene una ruta más específica dentro del resumen se descarte en vez de volver por la ruta por defecto y formar un bucle', 'Para anunciar el resumen', 'Para cifrar el tráfico'], a: 1,
       e: 'Es la regla 2 de la RFC 4632 §5.2: no seguir una ruta menos específica para destinos que uno mismo resumió.' },
+    { q: 'Un router tiene <code>blackhole 192.168.64.0/19</code> y <code>192.168.66.0/24 via 10.0.12.2</code>. ¿Qué pasa con un paquete a 192.168.66.1?', o: ['Se descarta', 'Sale por 10.0.12.2: la /24 es más específica que el /19 de descarte', 'Sale por la default', 'Rebota al proveedor'], a: 1,
+      e: 'La ruta de descarte solo se lleva lo que no tiene una ruta más larga adentro del bloque.' },
   ],
   sources: [
     { title: 'L. Peterson y B. Davie, Computer Networks: A Systems Approach', ref: '10-libros/systems-approach/internetworking_basic-ip.md',

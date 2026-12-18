@@ -62,6 +62,12 @@ Juego: `{ id, titulo, intro, niveles[], generar(nivel) → ronda }`. Una ronda e
   - [x] Firefox headless: las 81 lecciones, la portada y una ruta inexistente a 1280 y 390 px, jugando todos los niveles, respondiendo el quiz y abriendo soluciones; sin desborde ni `undefined`. Accesibilidad: imágenes con `alt`, botones y enlaces con nombre, ids únicos, campos con etiqueta, un `h1` por página, títulos sin saltos, tablas con `th`. Búsqueda, tema oscuro y foco de teclado probados
   - [x] Bug encontrado y corregido: el lab de `zeek` tenía `sort -t$'\t'`, y `String.replace` interpretaba `$'` como "el resto del texto": la segunda mitad del lab aparecía después de "Para leer más". Ahora el cuerpo se arma en `htmlCuerpo` (plantillas.js) con reemplazo por función, y un test lo cubre para todas las lecciones
   - [ ] Pendiente para el autor: contraste de colores con una herramienta (axe o el inspector de accesibilidad de Firefox), lector de pantalla real, y los labs de "Probar en local" y "A verificar"
+- [x] **Fase 16**: completar lo flojo; 46 tests
+  - [x] Lecciones nuevas: `netflow` y `security-onion` (unidad 8), `wan` (DMVPN y SD-WAN, unidad 11)
+  - [x] Juegos nuevos: `vlan-tag` (en `vlan`), `filtro-wireshark` (en `wireshark`), `ike-fase` (en `ipsec`), `vrf` (en `vrf-lite`), con funciones puras y tests
+  - [x] Labs nuevos: `etherchannel` (bonding 802.3ad), `estaticas` (default flotante), `switch-aprende` (bridge), `tabla-ruteo` (ip route get, ECMP), `cidr` (resumen y blackhole), `icmpv6-ndp` (NDP, DAD, Packet Too Big), `syslog` (logger y PRI), `wan` (desigualdad triangular con netem), `netflow` (Suricata sobre http.cap), `security-onion` (Import), `gestion` (ip -j y jq), `ia-operaciones` (tres pedidos), `campus` (Packet Tracer). Los de namespaces se probaron con `unshare -rn` (sin sudo real)
+  - [x] Secciones nuevas: path MTU discovery, PLPMTUD y MSS en `icmp`; multicast e IGMP en `especiales`; PoE y AP en `puertos-acceso`; MEC y captura LACP en `etherchannel`
+  - [ ] Pendiente: revisar en Firefox headless las rondas de los juegos nuevos a 390 px; correr los labs de Suricata y Security Onion
 
 ## Unidades
 Cada unidad: lecciones (cada una con quiz), 1 o 2 juegos, 1 lab guiado y 1 tarea. Entre paréntesis, el tema del temario CCNA v2.0 y las fuentes principales del INDICE.
@@ -279,7 +285,12 @@ Limpieza: `for n in a b c; do sudo ip netns del $n; done; sudo ip link del br0`
 - [ ] Lab "El caso del bridge" (`src/lecciones/integrador-n2.js`): que `arping -U -I vc -c 5 10.0.0.1` anuncie después de `ip -n c addr add 10.0.0.1/32 dev vc`; que b cambie su entrada ARP y el ping final llegue a c; los RST de `nmap -sS`; que el escaneo de `1-1024,8080` encuentre solo el 8080; el campo `arp.duplicate-address-detected`; estados `REJ`/`S0` en `conn.log`; que `zeek-cut` lea de stdin; los tiempos de la línea de tiempo de la solución
 - [ ] Lab "Dos proveedores, una política y una falla" (`src/lecciones/integrador-n3.js`): que `netlab up` levante FRR con la imagen por defecto (y `topology.4-router.yml`); que `netlab connect` entre a vtysh; sintaxis de FRR (`bgp as-path access-list ... seq 5 permit ^$`, `ip prefix-list`, `route-map ... set local-preference`, `neighbor ... route-map ... in/out`, `clear bgp ipv4 unicast ... soft in/out`, `show bgp ipv4 unicast neighbors ... routes/advertised-routes`); que c1 anuncie de entrada rutas de 65101 a x1 (el tránsito); que la interfaz hacia x2 en c2 sea `eth2` y hacia x1 en c1 `eth1`; que `soft in` mande ROUTE-REFRESH; que c2 deje de anunciar por iBGP lo que no usa; el comportamiento al tirar eth1
 
+- [ ] Labs de la fase 16 con `ip netns` y sudo real (probados solo con `unshare -rn`): `etherchannel`, `estaticas`, `switch-aprende`, `tabla-ruteo`, `cidr`, `icmpv6-ndp`, `syslog`, `wan`
+- [ ] Lab de `netflow` (Suricata no está instalado acá: campos `netflow.pkts`/`bytes` y cantidad de registros) y de `security-onion` (necesita una instalación Import)
+
 ## A verificar en Packet Tracer
+- [ ] campus: el lab de capa 2 tradicional contra acceso ruteado (HSRP, puertos bloqueados, pings perdidos al cortar un uplink)
+- [ ] wan: sintaxis de DMVPN y de `ip tcp adjust-mss` en IOS
 - [ ] ARP: comandos de IOS de "Comandos", salida de `show ip arp` de la tarea, configuración de DAI en "Mirada SOC"
 - [ ] cli-ios: modos y prompts, todos los comandos de "Comandos", el lab completo (incluidos `telnet`/`ssh -l` desde la PC y `show ip ssh`) y la pregunta sobre `transport input ssh`
 - [ ] medios: `show interfaces g0/0` (qué contadores muestra)
